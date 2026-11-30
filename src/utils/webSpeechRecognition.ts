@@ -3,12 +3,16 @@ import { parseSpokenSpelling } from './spellingUtils';
 
 export interface WebSpeechOptions {
   onStart?: () => void;
-  onResult?: (text: string) => void;
+  /** Called once for each finalized letter/phrase chunk so the input box never flickers */
+  onFinalChunk?: (letters: string) => void;
+  /** Called with unstable live interim transcript for status preview only */
+  onInterim?: (rawTranscript: string) => void;
   onError?: (error: string) => void;
   onEnd?: () => void;
 }
 
 let activeRecognition: any = null;
+let intentionalStop = false;
 
 /**
  * Check whether Web SpeechRecognition is supported in current environment.
@@ -21,7 +25,8 @@ export function isWebSpeechSupported(): boolean {
 
 /**
  * Start browser microphone listening for Spelling Bee input.
- * Automatically parses individual letter names ("see ay tee") as well as words ("cat").
+ * Uses continuous mode and commits only finalized chunks to avoid flickering letters
+ * in the input field while showing live interim speech in the status banner.
  */
 export function startSpeechRecognition(options: WebSpeechOptions): boolean {
   if (Platform.OS !== 'web' || typeof window === 'undefined') {
@@ -42,9 +47,12 @@ export function startSpeechRecognition(options: WebSpeechOptions): boolean {
   try {
     const recognition = new SpeechRecognition();
     recognition.lang = 'en-US';
-    recognition.continuous = false;
+    recognition.continuous = true;
     recognition.interimResults = true;
-    recognition.maxAlternatives = 3;
+    recognition.maxAlternatives = 1;
+
+    intentionalStop = false;
+    let lastFinalizedIndex = -1;
 
     recognition.onstart = () => {
       options.onStart?.();
@@ -53,28 +61,42 @@ export function startSpeechRecognition(options: WebSpeechOptions): boolean {
     recognition.onresult = (event: any) => {
       if (!event.results || event.results.length === 0) return;
 
-      const latestResult = event.results[event.results.length - 1];
-      const rawTranscript = latestResult[0]?.transcript || '';
+      let interimBuffer = '';
 
-      if (!rawTranscript) return;
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const result = event.results[i];
+        const rawTranscript = result[0]?.transcript || '';
 
-      // Parse with Spelling Bee letter-by-letter mapping
-      const parsed = parseSpokenSpelling(rawTranscript);
-      if (parsed) {
-        options.onResult?.(parsed);
-      } else {
-        const clean = rawTranscript.toLowerCase().replace(/[^a-z]/g, '');
-        if (clean) {
-          options.onResult?.(clean);
+        if (result.isFinal) {
+          if (i > lastFinalizedIndex) {
+            lastFinalizedIndex = i;
+            if (rawTranscript.trim()) {
+              const parsed = parseSpokenSpelling(rawTranscript);
+              const letters = parsed || rawTranscript.toLowerCase().replace(/[^a-z]/g, '');
+              if (letters) {
+                options.onFinalChunk?.(letters);
+              }
+            }
+          }
+        } else if (rawTranscript.trim()) {
+          interimBuffer += (interimBuffer ? ' ' : '') + rawTranscript.trim();
         }
+      }
+
+      if (interimBuffer) {
+        options.onInterim?.(interimBuffer);
       }
     };
 
     recognition.onerror = (event: any) => {
       const err = event.error;
+      if (err === 'aborted' && intentionalStop) {
+        return;
+      }
+
       console.warn('Web Speech error:', err);
       if (err === 'not-allowed') {
-        options.onError?.('Microphone access blocked. Please click the lock/camera icon in your address bar to allow microphone.');
+        options.onError?.('Microphone access blocked. Please allow microphone permission in your browser.');
       } else if (err === 'no-speech') {
         options.onError?.('No speech detected. Please speak clearly into your mic!');
       } else if (err === 'network') {
@@ -87,6 +109,7 @@ export function startSpeechRecognition(options: WebSpeechOptions): boolean {
 
     recognition.onend = () => {
       activeRecognition = null;
+      intentionalStop = false;
       options.onEnd?.();
     };
 
@@ -106,6 +129,7 @@ export function startSpeechRecognition(options: WebSpeechOptions): boolean {
  */
 export function stopSpeechRecognition() {
   if (activeRecognition) {
+    intentionalStop = true;
     try {
       activeRecognition.stop();
     } catch {

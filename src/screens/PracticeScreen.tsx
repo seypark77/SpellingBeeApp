@@ -116,11 +116,14 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
       startSpeechRecognition({
         onStart: () => {
           setIsListening(true);
-          setSpeechStatusText('🎙️ Listening... Say the spelling out loud!');
+          setSpeechStatusText('🎙️ Listening... Spell letter by letter (tap 🛑 when done)');
         },
-        onResult: (spokenText) => {
-          setTypedSpelling(spokenText);
-          setSpeechStatusText(`Heard: "${spokenText}"`);
+        onInterim: (rawInterim) => {
+          setSpeechStatusText(`🎙️ Hearing: "${rawInterim}"...`);
+        },
+        onFinalChunk: (letters) => {
+          setTypedSpelling((prev) => prev + letters);
+          setSpeechStatusText(`✅ Added: "${letters}" — keep spelling or tap 🛑`);
         },
         onError: (errMessage) => {
           setIsListening(false);
@@ -130,8 +133,8 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
         onEnd: () => {
           setIsListening(false);
           setTimeout(() => {
-            setSpeechStatusText((prev) => (prev?.startsWith('Heard:') ? prev : null));
-          }, 3000);
+            setSpeechStatusText((prev) => (prev?.startsWith('✅') ? prev : null));
+          }, 2500);
         }
       });
     } else {
