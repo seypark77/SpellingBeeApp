@@ -2,6 +2,9 @@ const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
+// Enable .wasm asset support for Web bundling (expo-sqlite wa-sqlite)
+config.resolver.assetExts.push('wasm');
+
 let transcriberPromise = null;
 
 function getTranscriber() {
