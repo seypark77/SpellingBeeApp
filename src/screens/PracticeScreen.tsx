@@ -22,6 +22,11 @@ import {
   stopSpeaking,
   triggerHaptic
 } from '../utils/speechUtils';
+import {
+  isWebSpeechSupported,
+  startSpeechRecognition,
+  stopSpeechRecognition
+} from '../utils/webSpeechRecognition';
 import { WordEntry } from '../types/spelling';
 
 interface PracticeScreenProps {
@@ -60,6 +65,8 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
   const [typedSpelling, setTypedSpelling] = useState('');
   const [usedVoiceForCurrent, setUsedVoiceForCurrent] = useState(false);
   const [isAttempting, setIsAttempting] = useState(false);
+  const [isListening, setIsListening] = useState(false);
+  const [speechStatusText, setSpeechStatusText] = useState<string | null>(null);
   const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
   const submittingRef = useRef(false);
 
@@ -82,7 +89,64 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
   const currentWord: WordEntry | undefined = words[currentIndex];
 
   useEffect(() => {
+    return () => {
+      stopSpeechRecognition();
+    };
+  }, []);
+
+  const handleToggleVoiceInput = () => {
+    if (isListening) {
+      stopSpeechRecognition();
+      setIsListening(false);
+      setSpeechStatusText(null);
+      return;
+    }
+
+    if (Platform.OS === 'web') {
+      if (!isWebSpeechSupported()) {
+        setSpeechStatusText('Voice recognition requires Chrome, Edge, or Safari.');
+        setTimeout(() => setSpeechStatusText(null), 4000);
+        return;
+      }
+
+      setUsedVoiceForCurrent(true);
+      setIsListening(true);
+      setSpeechStatusText('🎙️ Listening... Say letters (B-E-E) or the word!');
+
+      startSpeechRecognition({
+        onStart: () => {
+          setIsListening(true);
+          setSpeechStatusText('🎙️ Listening... Say the spelling out loud!');
+        },
+        onResult: (spokenText) => {
+          setTypedSpelling(spokenText);
+          setSpeechStatusText(`Heard: "${spokenText}"`);
+        },
+        onError: (errMessage) => {
+          setIsListening(false);
+          setSpeechStatusText(errMessage);
+          setTimeout(() => setSpeechStatusText(null), 4000);
+        },
+        onEnd: () => {
+          setIsListening(false);
+          setTimeout(() => {
+            setSpeechStatusText((prev) => (prev?.startsWith('Heard:') ? prev : null));
+          }, 3000);
+        }
+      });
+    } else {
+      // Native mobile: focus input & show hint
+      inputRef.current?.focus();
+      setSpeechStatusText('💡 Tip: Tap the 🎙️ mic icon on your keyboard to speak!');
+      setTimeout(() => setSpeechStatusText(null), 3500);
+    }
+  };
+
+  useEffect(() => {
     if (currentWord && !sessionFinished) {
+      stopSpeechRecognition();
+      setIsListening(false);
+      setSpeechStatusText(null);
       submittingRef.current = false;
       setTypedSpelling('');
       setUsedVoiceForCurrent(false);
@@ -121,6 +185,8 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
 
     submittingRef.current = true;
     Keyboard.dismiss();
+    stopSpeechRecognition();
+    setIsListening(false);
     const voiceUsed = fromVoice || usedVoiceForCurrent;
     const check = checkSpellingAnswer(answerToCheck, currentWord);
     setSubmitted(true);
@@ -155,6 +221,9 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
   };
 
   const handleNextWord = () => {
+    stopSpeechRecognition();
+    setIsListening(false);
+    setSpeechStatusText(null);
     if (currentIndex + 1 < words.length) {
       setCurrentIndex((prev) => prev + 1);
     } else {
@@ -321,20 +390,37 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 </TouchableOpacity>
               </View>
 
-              {/* Attempt Button */}
-              <TouchableOpacity
-                style={styles.attemptTriggerBtn}
-                onPress={() => {
-                  triggerHaptic('light');
-                  setIsAttempting(true);
-                  setTimeout(() => {
-                    inputRef.current?.focus();
-                  }, 100);
-                }}
-                activeOpacity={0.85}
-              >
-                <Text style={styles.attemptTriggerText}>✏️ Attempt</Text>
-              </TouchableOpacity>
+              {/* Attempt Actions: Type or Speak */}
+              <View style={styles.attemptActionsRow}>
+                <TouchableOpacity
+                  style={styles.attemptTriggerBtn}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setIsAttempting(true);
+                    setTimeout(() => {
+                      inputRef.current?.focus();
+                    }, 100);
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.attemptTriggerText}>✏️ Type</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={styles.voiceAttemptTriggerBtn}
+                  onPress={() => {
+                    triggerHaptic('light');
+                    setIsAttempting(true);
+                    setTimeout(() => {
+                      handleToggleVoiceInput();
+                    }, 200);
+                  }}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.voiceAttemptTriggerEmoji}>🎙️</Text>
+                  <Text style={styles.voiceAttemptTriggerText}>Speak</Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </>
         )}
@@ -344,12 +430,15 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
           <View style={styles.nativeInputCard}>
             <View style={styles.nativeInputHeaderRow}>
               <Text style={styles.nativeInputPrompt}>
-                Type on the keyboard or tap 🎙️
+                {Platform.OS === 'web' ? 'Type spelling or tap 🎙️ to speak' : 'Type on the keyboard or tap 🎙️'}
               </Text>
               <TouchableOpacity
                 style={styles.backToCluesBtn}
                 onPress={() => {
                   Keyboard.dismiss();
+                  stopSpeechRecognition();
+                  setIsListening(false);
+                  setSpeechStatusText(null);
                   setIsAttempting(false);
                 }}
               >
@@ -357,15 +446,15 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
               </TouchableOpacity>
             </View>
 
-            <View style={styles.nativeTextInputWrap}>
+            <View style={[styles.nativeTextInputWrap, isListening && styles.nativeTextInputWrapListening]}>
               <TextInput
                 ref={inputRef}
                 style={styles.nativeTextInput}
                 value={typedSpelling}
                 onChangeText={setTypedSpelling}
-                placeholder="Type here or tap 🎙️ on keyboard..."
-                placeholderTextColor="#94A3B8"
-                autoFocus
+                placeholder={isListening ? "Listening... speak now 🎙️" : "Type here or click 🎙️..."}
+                placeholderTextColor={isListening ? "#EF4444" : "#94A3B8"}
+                autoFocus={!isListening}
                 autoCorrect={false}
                 spellCheck={false}
                 autoCapitalize="none"
@@ -384,7 +473,24 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                   <Text style={styles.clearInputBtnText}>✕</Text>
                 </TouchableOpacity>
               )}
+              <TouchableOpacity
+                style={[styles.voiceMicBtn, isListening && styles.voiceMicBtnActive]}
+                onPress={handleToggleVoiceInput}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+                accessibilityLabel="Voice microphone input"
+              >
+                <Text style={styles.voiceMicBtnEmoji}>{isListening ? '🛑' : '🎙️'}</Text>
+              </TouchableOpacity>
             </View>
+
+            {speechStatusText && (
+              <View style={[styles.speechStatusBanner, isListening && styles.speechStatusBannerListening]}>
+                <Text style={[styles.speechStatusText, isListening && styles.speechStatusTextListening]}>
+                  {speechStatusText}
+                </Text>
+              </View>
+            )}
 
             {typedSpelling.length > 0 && (
               <TouchableOpacity
@@ -795,22 +901,50 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     color: '#0F172A'
   },
+  attemptActionsRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginTop: 14,
+    width: '100%'
+  },
   attemptTriggerBtn: {
-    width: '100%',
+    flex: 1.2,
     backgroundColor: '#0F172A',
     paddingVertical: 18,
     borderRadius: 16,
     borderBottomWidth: 4,
     borderBottomColor: '#334155',
     alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 14
+    justifyContent: 'center'
   },
   attemptTriggerText: {
-    fontSize: 20,
+    fontSize: 18,
     fontWeight: '900',
     color: '#FFC72C',
     letterSpacing: 0.5
+  },
+  voiceAttemptTriggerBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    backgroundColor: '#FFFBEB',
+    borderWidth: 2,
+    borderColor: '#F59E0B',
+    borderBottomWidth: 4,
+    borderBottomColor: '#D97706',
+    borderRadius: 16,
+    paddingVertical: 18,
+    paddingHorizontal: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6
+  },
+  voiceAttemptTriggerEmoji: {
+    fontSize: 20
+  },
+  voiceAttemptTriggerText: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: '#92400E'
   },
   adBannerContainer: {
     backgroundColor: '#F8FAFC',
@@ -886,7 +1020,11 @@ const styles = StyleSheet.create({
     borderColor: '#F59E0B',
     borderRadius: 16,
     paddingHorizontal: 14,
-    marginBottom: 10
+    marginBottom: 8
+  },
+  nativeTextInputWrapListening: {
+    backgroundColor: '#FFF1F2',
+    borderColor: '#EF4444'
   },
   nativeTextInput: {
     flex: 1,
@@ -903,12 +1041,52 @@ const styles = StyleSheet.create({
     backgroundColor: '#FDE68A',
     alignItems: 'center',
     justifyContent: 'center',
-    marginLeft: 8
+    marginLeft: 6
   },
   clearInputBtnText: {
     fontSize: 15,
     fontWeight: '900',
     color: '#92400E'
+  },
+  voiceMicBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#FEF3C7',
+    borderWidth: 1.5,
+    borderColor: '#F59E0B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginLeft: 8
+  },
+  voiceMicBtnActive: {
+    backgroundColor: '#FEE2E2',
+    borderColor: '#EF4444'
+  },
+  voiceMicBtnEmoji: {
+    fontSize: 18
+  },
+  speechStatusBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#F1F5F9',
+    paddingVertical: 7,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    marginBottom: 8
+  },
+  speechStatusBannerListening: {
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1.5,
+    borderColor: '#FCA5A5'
+  },
+  speechStatusText: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: '#475569'
+  },
+  speechStatusTextListening: {
+    color: '#DC2626'
   },
   hearMyLettersRow: {
     alignSelf: 'flex-end',
