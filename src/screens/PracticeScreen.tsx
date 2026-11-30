@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { Ionicons } from '@expo/vector-icons';
 import {
   Keyboard,
   KeyboardAvoidingView,
@@ -111,19 +112,19 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
 
       setUsedVoiceForCurrent(true);
       setIsListening(true);
-      setSpeechStatusText('🎙️ Listening... Say letters (B-E-E) or the word!');
+      setSpeechStatusText('Listening... Say letters (B-E-E) or the word!');
 
       startSpeechRecognition({
         onStart: () => {
           setIsListening(true);
-          setSpeechStatusText('🎙️ Listening... Spell letter by letter (tap 🛑 when done)');
+          setSpeechStatusText('Listening... Spell letter by letter (tap stop when done)');
         },
         onInterim: (rawInterim) => {
-          setSpeechStatusText(`🎙️ Hearing: "${rawInterim}"...`);
+          setSpeechStatusText(`Hearing: "${rawInterim}"...`);
         },
         onFinalChunk: (letters) => {
           setTypedSpelling((prev) => prev + letters);
-          setSpeechStatusText(`✅ Added: "${letters}" — keep spelling or tap 🛑`);
+          setSpeechStatusText(`Added: "${letters}" — keep spelling or tap stop`);
         },
         onError: (errMessage) => {
           setIsListening(false);
@@ -133,14 +134,14 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
         onEnd: () => {
           setIsListening(false);
           setTimeout(() => {
-            setSpeechStatusText((prev) => (prev?.startsWith('✅') ? prev : null));
+            setSpeechStatusText((prev) => (prev?.startsWith('Added:') ? prev : null));
           }, 2500);
         }
       });
     } else {
       // Native mobile: focus input & show hint
       inputRef.current?.focus();
-      setSpeechStatusText('💡 Tip: Tap the 🎙️ mic icon on your keyboard to speak!');
+      setSpeechStatusText('Tip: Tap the mic icon at the bottom-right of your keyboard to speak!');
       setTimeout(() => setSpeechStatusText(null), 3500);
     }
   };
@@ -420,7 +421,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                   }}
                   activeOpacity={0.85}
                 >
-                  <Text style={styles.voiceAttemptTriggerEmoji}>🎙️</Text>
+                  <Ionicons name="mic-outline" size={22} color="#92400E" />
                   <Text style={styles.voiceAttemptTriggerText}>Speak</Text>
                 </TouchableOpacity>
               </View>
@@ -432,9 +433,12 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
         {isAttempting && !submitted && (
           <View style={styles.nativeInputCard}>
             <View style={styles.nativeInputHeaderRow}>
-              <Text style={styles.nativeInputPrompt}>
-                {Platform.OS === 'web' ? 'Type spelling or tap 🎙️ to speak' : 'Type on the keyboard or tap 🎙️'}
-              </Text>
+              <View style={styles.promptWithIconRow}>
+                <Text style={styles.nativeInputPrompt}>
+                  {Platform.OS === 'web' ? 'Type spelling or tap' : 'Type on the keyboard or tap'}
+                </Text>
+                <Ionicons name="mic-outline" size={18} color="#0F172A" style={{ marginLeft: 4 }} />
+              </View>
               <TouchableOpacity
                 style={styles.backToCluesBtn}
                 onPress={() => {
@@ -455,8 +459,8 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 style={styles.nativeTextInput}
                 value={typedSpelling}
                 onChangeText={setTypedSpelling}
-                placeholder={isListening ? "Listening... speak now 🎙️" : "Type here or click 🎙️..."}
-                placeholderTextColor={isListening ? "#EF4444" : "#94A3B8"}
+                placeholder={isListening ? "Listening... speak now" : "Type here or tap mic..."}
+                placeholderTextColor={isListening ? "#0284C7" : "#94A3B8"}
                 autoFocus={!isListening}
                 autoCorrect={false}
                 spellCheck={false}
@@ -483,12 +487,22 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 accessibilityRole="button"
                 accessibilityLabel="Voice microphone input"
               >
-                <Text style={styles.voiceMicBtnEmoji}>{isListening ? '🛑' : '🎙️'}</Text>
+                <Ionicons
+                  name={isListening ? 'stop-circle' : 'mic-outline'}
+                  size={22}
+                  color={isListening ? '#0284C7' : '#92400E'}
+                />
               </TouchableOpacity>
             </View>
 
             {speechStatusText && (
               <View style={[styles.speechStatusBanner, isListening && styles.speechStatusBannerListening]}>
+                <Ionicons
+                  name={isListening ? 'mic' : 'mic-outline'}
+                  size={15}
+                  color={isListening ? '#0369A1' : '#475569'}
+                  style={{ marginRight: 6 }}
+                />
                 <Text style={[styles.speechStatusText, isListening && styles.speechStatusTextListening]}>
                   {speechStatusText}
                 </Text>
@@ -941,9 +955,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6
   },
-  voiceAttemptTriggerEmoji: {
-    fontSize: 20
-  },
   voiceAttemptTriggerText: {
     fontSize: 18,
     fontWeight: '900',
@@ -999,6 +1010,10 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 12
   },
+  promptWithIconRow: {
+    flexDirection: 'row',
+    alignItems: 'center'
+  },
   nativeInputPrompt: {
     fontSize: 16,
     fontWeight: '900',
@@ -1026,8 +1041,8 @@ const styles = StyleSheet.create({
     marginBottom: 8
   },
   nativeTextInputWrapListening: {
-    backgroundColor: '#FFF1F2',
-    borderColor: '#EF4444'
+    backgroundColor: '#F0F9FF',
+    borderColor: '#0EA5E9'
   },
   nativeTextInput: {
     flex: 1,
@@ -1063,11 +1078,8 @@ const styles = StyleSheet.create({
     marginLeft: 8
   },
   voiceMicBtnActive: {
-    backgroundColor: '#FEE2E2',
-    borderColor: '#EF4444'
-  },
-  voiceMicBtnEmoji: {
-    fontSize: 18
+    backgroundColor: '#E0F2FE',
+    borderColor: '#0EA5E9'
   },
   speechStatusBanner: {
     flexDirection: 'row',
@@ -1079,17 +1091,18 @@ const styles = StyleSheet.create({
     marginBottom: 8
   },
   speechStatusBannerListening: {
-    backgroundColor: '#FEF2F2',
+    backgroundColor: '#F0F9FF',
     borderWidth: 1.5,
-    borderColor: '#FCA5A5'
+    borderColor: '#7DD3FC'
   },
   speechStatusText: {
     fontSize: 12,
     fontWeight: '800',
-    color: '#475569'
+    color: '#475569',
+    flex: 1
   },
   speechStatusTextListening: {
-    color: '#DC2626'
+    color: '#0369A1'
   },
   hearMyLettersRow: {
     alignSelf: 'flex-end',
