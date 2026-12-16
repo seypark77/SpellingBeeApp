@@ -261,7 +261,7 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <SafeAreaView style={styles.safeArea}>
-      <StatusBar style="light" />
+      <StatusBar style="dark" />
 
       {/* Duolingo-Style Top Status Bar */}
       {!activeQuiz && (
@@ -416,7 +416,7 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: theme.colors.brand
+    backgroundColor: theme.colors.headerBg
   },
   loadingWrap: {
     flex: 1,
@@ -425,7 +425,7 @@ const styles = StyleSheet.create({
     alignItems: 'center'
   },
   loadingText: {
-    color: theme.colors.brand,
+    color: theme.colors.headerText,
     fontSize: 18,
     fontWeight: '800',
     marginTop: 12
@@ -434,17 +434,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
     paddingHorizontal: theme.spacing.md,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.brandLight
+    borderBottomColor: theme.colors.border
   },
   beeLogoBadge: {
     width: 34,
     height: 34,
     borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.ctaSoft,
+    backgroundColor: theme.colors.chipBg,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8
@@ -452,13 +452,13 @@ const styles = StyleSheet.create({
   switchProfileBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     paddingRight: 14,
     paddingLeft: 4,
     paddingVertical: 4,
     borderRadius: theme.radius.lg,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: theme.colors.border,
     maxWidth: 190
   },
   switchProfileEmoji: {
@@ -467,7 +467,7 @@ const styles = StyleSheet.create({
   switchProfileName: {
     fontSize: 15,
     fontWeight: '800',
-    color: theme.colors.brandText
+    color: theme.colors.headerText
   },
   topStatsRow: {
     flexDirection: 'row',
@@ -476,12 +476,12 @@ const styles = StyleSheet.create({
   topStatPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.12)',
+    borderColor: theme.colors.border,
     gap: 5
   },
   topStatIcon: {
@@ -490,7 +490,7 @@ const styles = StyleSheet.create({
   topStatValue: {
     fontSize: 15,
     fontWeight: '800',
-    color: theme.colors.cta
+    color: theme.colors.headerText
   },
   mainBody: {
     flex: 1,
@@ -498,9 +498,9 @@ const styles = StyleSheet.create({
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
     borderTopWidth: 1,
-    borderTopColor: theme.colors.brandLight,
+    borderTopColor: theme.colors.border,
     paddingVertical: 8,
     paddingHorizontal: 12,
     gap: 8
@@ -515,7 +515,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent'
   },
   tabItemActive: {
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     borderColor: theme.colors.cta
   },
   tabIconWrap: {
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: theme.colors.ctaSoft,
+    backgroundColor: theme.colors.surface,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1.5,
@@ -549,7 +549,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: theme.colors.brand
+    borderColor: theme.colors.headerBg
   },
   badgeCountText: {
     color: theme.colors.brandText,

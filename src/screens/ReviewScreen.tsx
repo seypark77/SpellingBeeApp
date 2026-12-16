@@ -251,7 +251,9 @@ const styles = StyleSheet.create({
   },
   practiceAllBtn: {
     flex: 1,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingVertical: 16,
     borderRadius: theme.radius.lg,
     alignItems: 'center',
@@ -261,7 +263,7 @@ const styles = StyleSheet.create({
     ...theme.shadows.card
   },
   practiceAllBtnText: {
-    color: theme.colors.brandText,
+    color: theme.colors.headerText,
     fontWeight: '800',
     fontSize: 19
   },
@@ -334,7 +336,9 @@ const styles = StyleSheet.create({
     flex: 1
   },
   numBadge: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.chipBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radius.sm
@@ -342,7 +346,7 @@ const styles = StyleSheet.create({
   wordNumber: {
     fontSize: 12.5,
     fontWeight: '800',
-    color: theme.colors.cta
+    color: theme.colors.chipText
   },
   wordText: {
     fontSize: 22,

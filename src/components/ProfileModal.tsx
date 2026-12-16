@@ -288,7 +288,9 @@ const styles = StyleSheet.create({
     fontSize: 18
   },
   addProfileBtn: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingVertical: 14,
     borderRadius: theme.radius.md,
     alignItems: 'center'

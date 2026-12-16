@@ -833,20 +833,22 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.brandLight
+    borderBottomColor: theme.colors.border
   },
   exitBtn: {
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: theme.radius.sm
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   exitBtnText: {
-    color: theme.colors.brandText,
+    color: theme.colors.headerText,
     fontWeight: '700',
     fontSize: 14
   },
@@ -856,12 +858,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8
   },
   stageHeaderTitle: {
-    color: theme.colors.cta,
+    color: theme.colors.headerText,
     fontWeight: '800',
     fontSize: 15
   },
   stageProgressText: {
-    color: theme.colors.borderStrong,
+    color: theme.colors.textSecondary,
     fontSize: 12,
     fontWeight: '600',
     marginTop: 2
@@ -871,11 +873,13 @@ const styles = StyleSheet.create({
     gap: 6
   },
   stageStatPill: {
-    backgroundColor: theme.colors.brandLight,
-    color: theme.colors.ctaSoftBorder,
+    backgroundColor: theme.colors.surface,
+    color: theme.colors.chipText,
     paddingHorizontal: 9,
     paddingVertical: 4,
     borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     fontSize: 13,
     fontWeight: '800'
   },
@@ -903,12 +907,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.cta,
+    backgroundColor: theme.colors.headerBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingVertical: 16,
     paddingHorizontal: 16,
     borderRadius: theme.radius.md,
-    marginBottom: 14,
-    ...theme.shadows.cta
+    marginBottom: 14
   },
   hearMainEmoji: {
     fontSize: 22,
@@ -917,7 +922,7 @@ const styles = StyleSheet.create({
   hearMainTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.ctaText
+    color: theme.colors.headerText
   },
   attemptActionsRow: {
     flexDirection: 'row',
@@ -927,16 +932,17 @@ const styles = StyleSheet.create({
   },
   attemptTriggerBtn: {
     flex: 1.2,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.cta,
     paddingVertical: 16,
     borderRadius: theme.radius.md,
     alignItems: 'center',
-    justifyContent: 'center'
+    justifyContent: 'center',
+    ...theme.shadows.cta
   },
   attemptTriggerText: {
     fontSize: 17,
     fontWeight: '800',
-    color: theme.colors.brandText,
+    color: theme.colors.ctaText,
     letterSpacing: 0.3
   },
   voiceAttemptTriggerBtn: {
@@ -1116,11 +1122,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: theme.colors.cta,
+    backgroundColor: theme.colors.headerBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingVertical: 15,
     paddingHorizontal: 12,
-    borderRadius: theme.radius.md,
-    ...theme.shadows.cta
+    borderRadius: theme.radius.md
   },
   submitNativeBtn: {
     flex: 1,
@@ -1317,15 +1324,16 @@ const styles = StyleSheet.create({
     color: theme.colors.brand
   },
   clueModalDoneBtn: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.cta,
     paddingVertical: 14,
     borderRadius: theme.radius.md,
-    alignItems: 'center'
+    alignItems: 'center',
+    ...theme.shadows.cta
   },
   clueModalDoneBtnText: {
     fontSize: 16,
     fontWeight: '800',
-    color: theme.colors.brandText
+    color: theme.colors.ctaText
   },
   feedbackCard: {
     borderRadius: theme.radius.lg,

@@ -879,13 +879,13 @@ const styles = StyleSheet.create({
     color: theme.colors.error
   },
   allWordsCard: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
     borderRadius: theme.radius.lg,
     paddingHorizontal: 16,
     paddingVertical: 14,
     marginBottom: 18,
     borderWidth: 1,
-    borderColor: theme.colors.brandLight,
+    borderColor: theme.colors.border,
     ...theme.shadows.card
   },
   allWordsTrophy: {
@@ -894,12 +894,12 @@ const styles = StyleSheet.create({
   allWordsTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.brandText
+    color: theme.colors.headerText
   },
   allWordsCount: {
     fontSize: 13,
     fontWeight: '700',
-    color: theme.colors.ctaSoftBorder
+    color: theme.colors.chipText
   },
   allWordsPlayBtn: {
     width: 38,
@@ -916,7 +916,7 @@ const styles = StyleSheet.create({
   },
   allWordsBarBg: {
     height: 8,
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.pill,
     overflow: 'hidden'
   },
@@ -1220,13 +1220,14 @@ const styles = StyleSheet.create({
   },
   detailDoneBtn: {
     width: '100%',
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.cta,
     paddingVertical: 14,
     borderRadius: theme.radius.md,
-    alignItems: 'center'
+    alignItems: 'center',
+    ...theme.shadows.cta
   },
   detailDoneBtnText: {
-    color: theme.colors.brandText,
+    color: theme.colors.ctaText,
     fontSize: 16,
     fontWeight: '800'
   },

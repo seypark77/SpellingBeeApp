@@ -1,43 +1,48 @@
 import { Platform } from 'react-native';
 
 /**
- * Modern Honey & Navy Design System
- * Tailored for upper-elementary to middle-school learners.
- * Follows the 60-30-10 color rule:
- * - 60% Warm Off-White Background (#FAF8F5)
- * - 30% Clean White Cards (#FFFFFF) & Navy/Slate Typography (#1E293B / #334155)
- * - 10% Honey Amber CTA Accents (#F59E0B)
+ * Soft Peach & Honey Design System (A-1)
+ * Warm, gentle, eye-friendly palette for upper-elementary to middle-school learners.
+ * Replaces harsh black/navy with soft peach (#FFEDD5) & warm cocoa (#7C2D12).
  */
 export const theme = {
   colors: {
-    // 60% Primary Background
-    background: '#FAF8F5',
+    // Primary Background
+    background: '#FFFBF7',
 
-    // 30% Surfaces & Borders
+    // Header & Navigation Bar (Soft Peach)
+    headerBg: '#FFEDD5',
+    headerText: '#7C2D12',
+
+    // Surfaces & Borders
     surface: '#FFFFFF',
-    surfaceMuted: '#F8FAFC',
-    surfaceTint: '#F1F5F9',
-    border: '#E2E8F0',
-    borderStrong: '#CBD5E1',
+    surfaceMuted: '#FFF7ED',
+    surfaceTint: '#FFF7ED',
+    border: '#FDE6CD',
+    borderStrong: '#FBD3A8',
 
-    // Main Brand (Navy / Slate)
-    brand: '#1E293B',
-    brandLight: '#334155',
+    // Brand / Primary Accent (Soft Peach & Cocoa)
+    brand: '#7C2D12',
+    brandLight: '#9A3412',
     brandText: '#FFFFFF',
 
-    // 10% Emphasis / CTA (Honey Amber)
+    // Emphasis / Action Button (CTA)
     cta: '#F59E0B',
     ctaDark: '#D97706',
     ctaText: '#FFFFFF',
-    ctaSoft: '#FEF3C7',
-    ctaSoftBorder: '#FDE68A',
-    ctaSoftText: '#B45309',
+    ctaSoft: '#FFF7ED',
+    ctaSoftBorder: '#FDE6CD',
+    ctaSoftText: '#9A3412',
+
+    // Hint Chips / Secondary Highlights
+    chipBg: '#FFF7ED',
+    chipText: '#9A3412',
 
     // Typography
-    textHeading: '#1E293B',
-    textPrimary: '#334155',
-    textSecondary: '#64748B',
-    textMuted: '#94A3B8',
+    textHeading: '#7C2D12',
+    textPrimary: '#44403C',
+    textSecondary: '#78716C',
+    textMuted: '#A8A29E',
 
     // Semantic Feedback
     success: '#10B981',
@@ -59,10 +64,10 @@ export const theme = {
     infoText: '#0369A1',
 
     // Modal Backdrop
-    overlay: 'rgba(15, 23, 42, 0.48)',
+    overlay: 'rgba(68, 64, 60, 0.45)',
   },
   radius: {
-    sm: 12,
+    sm: 14,
     md: 14,
     lg: 16,
     pill: 999,
@@ -77,10 +82,10 @@ export const theme = {
   shadows: {
     card: Platform.select({
       web: {
-        boxShadow: '0px 2px 10px rgba(30, 41, 59, 0.05)',
+        boxShadow: '0px 2px 10px rgba(124, 45, 18, 0.05)',
       },
       default: {
-        shadowColor: '#1E293B',
+        shadowColor: '#7C2D12',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.05,
         shadowRadius: 8,

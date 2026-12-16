@@ -505,11 +505,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
     paddingHorizontal: 16,
     paddingVertical: 12,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.brandLight,
+    borderBottomColor: theme.colors.border,
   },
   headerLeft: {
     flex: 1,
@@ -518,12 +518,12 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 18,
     fontWeight: '800',
-    color: theme.colors.brandText,
+    color: theme.colors.headerText,
   },
   headerSub: {
     fontSize: 11,
     fontWeight: '600',
-    color: theme.colors.borderStrong,
+    color: theme.colors.textSecondary,
     marginTop: 2,
   },
   headerRight: {
@@ -534,7 +534,7 @@ const styles = StyleSheet.create({
   honeyPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.cta,
     borderRadius: theme.radius.sm,
@@ -548,18 +548,20 @@ const styles = StyleSheet.create({
   honeyPillText: {
     fontSize: 15,
     fontWeight: '800',
-    color: theme.colors.cta,
+    color: theme.colors.chipText,
   },
   closeBtn: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
   closeBtnText: {
-    color: theme.colors.brandText,
+    color: theme.colors.headerText,
     fontSize: 16,
     fontWeight: '800',
   },
@@ -586,8 +588,8 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
   },
   masterPreviewBtnActive: {
-    backgroundColor: theme.colors.brand,
-    borderColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
+    borderColor: theme.colors.cta,
   },
   masterPreviewBtnText: {
     fontSize: 13,
@@ -595,7 +597,7 @@ const styles = StyleSheet.create({
     color: theme.colors.ctaSoftText,
   },
   masterPreviewBtnTextActive: {
-    color: theme.colors.ctaSoftBorder,
+    color: theme.colors.headerText,
   },
   resetPreviewBtn: {
     backgroundColor: theme.colors.surfaceTint,
@@ -612,7 +614,9 @@ const styles = StyleSheet.create({
   },
   noticePill: {
     marginTop: 8,
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingHorizontal: 12,
     paddingVertical: 5,
     borderRadius: theme.radius.sm,
@@ -620,7 +624,7 @@ const styles = StyleSheet.create({
   noticePillText: {
     fontSize: 12,
     fontWeight: '700',
-    color: theme.colors.ctaSoftBorder,
+    color: theme.colors.headerText,
   },
   tabsWrap: {
     backgroundColor: theme.colors.surface,
@@ -782,7 +786,9 @@ const styles = StyleSheet.create({
     borderColor: theme.colors.successBorder,
   },
   actionBtnOwned: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
   actionBtnBuy: {
     backgroundColor: theme.colors.cta,
@@ -805,7 +811,7 @@ const styles = StyleSheet.create({
     color: theme.colors.successText,
   },
   actionBtnTextOwned: {
-    color: theme.colors.brandText,
+    color: theme.colors.headerText,
   },
   actionBtnTextBuy: {
     color: theme.colors.ctaText,

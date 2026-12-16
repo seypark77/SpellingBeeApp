@@ -221,12 +221,12 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.background
   },
   topControls: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.headerBg,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: theme.colors.brandLight
+    borderBottomColor: theme.colors.border
   },
   searchRow: {
     flexDirection: 'row',
@@ -235,25 +235,25 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.md,
     paddingHorizontal: 16,
     paddingVertical: 11,
-    color: theme.colors.brandText,
+    color: theme.colors.textPrimary,
     fontSize: 16,
     fontWeight: '700',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)'
+    borderColor: theme.colors.border
   },
   hideToggleBtn: {
     width: 50,
     height: 48,
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.md,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)'
+    borderColor: theme.colors.border
   },
   hideToggleBtnActive: {
     backgroundColor: theme.colors.cta,
@@ -270,11 +270,11 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.brandLight,
+    backgroundColor: theme.colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)'
+    borderColor: theme.colors.border
   },
   levelPillActive: {
     backgroundColor: theme.colors.cta,
@@ -283,7 +283,7 @@ const styles = StyleSheet.create({
   levelPillText: {
     fontSize: 14,
     fontWeight: '700',
-    color: theme.colors.borderStrong
+    color: theme.colors.headerText
   },
   levelPillTextActive: {
     color: theme.colors.ctaText,
@@ -318,13 +318,15 @@ const styles = StyleSheet.create({
     flex: 1
   },
   numBadge: {
-    backgroundColor: theme.colors.brand,
+    backgroundColor: theme.colors.chipBg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: theme.radius.sm
   },
   numBadgeText: {
-    color: theme.colors.cta,
+    color: theme.colors.chipText,
     fontSize: 12.5,
     fontWeight: '800'
   },
