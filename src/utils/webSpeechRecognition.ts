@@ -5,6 +5,8 @@ export interface WebSpeechOptions {
   onStart?: () => void;
   /** Called once for each finalized letter/phrase chunk so the input box never flickers */
   onFinalChunk?: (letters: string) => void;
+  /** Called when a whole word was spoken instead of individual letters */
+  onWholeWordRejected?: (rawTranscript: string) => void;
   /** Called with unstable live interim transcript for status preview only */
   onInterim?: (rawTranscript: string) => void;
   onError?: (error: string) => void;
@@ -71,10 +73,11 @@ export function startSpeechRecognition(options: WebSpeechOptions): boolean {
           if (i > lastFinalizedIndex) {
             lastFinalizedIndex = i;
             if (rawTranscript.trim()) {
-              const parsed = parseSpokenSpelling(rawTranscript);
-              const letters = parsed || rawTranscript.toLowerCase().replace(/[^a-z]/g, '');
+              const letters = parseSpokenSpelling(rawTranscript);
               if (letters) {
                 options.onFinalChunk?.(letters);
+              } else {
+                options.onWholeWordRejected?.(rawTranscript.trim());
               }
             }
           }

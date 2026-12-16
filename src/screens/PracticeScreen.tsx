@@ -15,7 +15,12 @@ import {
 import { AdBanner } from '../components/AdBanner';
 import { ConfettiBurst } from '../components/ConfettiBurst';
 import { theme } from '../theme/theme';
-import { BADGES, checkSpellingAnswer, computeLetterDiff } from '../utils/spellingUtils';
+import {
+  BADGES,
+  checkSpellingAnswer,
+  computeLetterDiff,
+  resolveSpelledInputChange
+} from '../utils/spellingUtils';
 import {
   playCorrectSound,
   speakLettersOutLoud,
@@ -126,6 +131,9 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
         onFinalChunk: (letters) => {
           setTypedSpelling((prev) => prev + letters);
           setSpeechStatusText(`Added: "${letters}" — keep spelling or tap stop`);
+        },
+        onWholeWordRejected: () => {
+          setSpeechStatusText('Please spell one letter at a time (e.g. B - E - E), not the whole word!');
         },
         onError: (errMessage) => {
           setIsListening(false);
@@ -459,7 +467,15 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 ref={inputRef}
                 style={styles.nativeTextInput}
                 value={typedSpelling}
-                onChangeText={setTypedSpelling}
+                onChangeText={(nextText) => {
+                  const res = resolveSpelledInputChange(typedSpelling, nextText);
+                  setTypedSpelling(res.value);
+                  if (res.rejectedWholeWord) {
+                    setSpeechStatusText(
+                      'Please spell one letter at a time (e.g. B - E - E), not the whole word!'
+                    );
+                  }
+                }}
                 placeholder={isListening ? "Listening... speak now" : "Type here or tap mic..."}
                 placeholderTextColor={isListening ? theme.colors.infoText : theme.colors.textMuted}
                 autoFocus={!isListening}

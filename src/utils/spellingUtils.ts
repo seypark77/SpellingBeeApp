@@ -265,17 +265,50 @@ export function parseSpokenSpelling(transcript: string): string {
       outLetters.push(SPOKEN_LETTER_MAP[token]);
     } else if (token.length === 1 && /[a-z]/.test(token)) {
       outLetters.push(token);
-    } else {
-      // If the STT engine merged spoken letters or heard the word directly, split into characters
-      for (const ch of token) {
-        if (/[a-z]/.test(ch)) {
-          outLetters.push(ch);
-        }
-      }
     }
+    // Reject multi-letter whole words not in SPOKEN_LETTER_MAP so students
+    // must spell letter by letter instead of saying the whole word.
   }
 
   return outLetters.join('');
+}
+
+/**
+ * Guards TextInput against whole-word voice dictation or paste on mobile/web.
+ * Allows normal typing (1-2 chars), deletion, and letter-by-letter spoken input,
+ * while rejecting 3+ letter unspaced whole words (unless they map to a single letter name like "see").
+ */
+export function resolveSpelledInputChange(
+  prev: string,
+  next: string
+): { value: string; rejectedWholeWord: boolean } {
+  if (next.length <= prev.length || next.length - prev.length <= 2) {
+    return { value: next, rejectedWholeWord: false };
+  }
+
+  if (next.startsWith(prev)) {
+    const added = next.slice(prev.length).trim();
+    if (!added) return { value: next, rejectedWholeWord: false };
+
+    if (added.includes(' ') || added.includes('-')) {
+      const parsed = parseSpokenSpelling(added);
+      return parsed
+        ? { value: prev + parsed, rejectedWholeWord: false }
+        : { value: prev, rejectedWholeWord: true };
+    }
+
+    const mapped = SPOKEN_LETTER_MAP[added.toLowerCase()];
+    if (mapped !== undefined) {
+      return { value: prev + mapped, rejectedWholeWord: false };
+    }
+
+    return { value: prev, rejectedWholeWord: true };
+  }
+
+  const parsed = parseSpokenSpelling(next);
+  return parsed
+    ? { value: parsed, rejectedWholeWord: false }
+    : { value: prev, rejectedWholeWord: true };
 }
 
 export function evaluateUnlockedBadges(
