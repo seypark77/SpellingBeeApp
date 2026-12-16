@@ -8,6 +8,7 @@ import {
   View,
   ViewStyle,
 } from 'react-native';
+import { theme } from '../theme/theme';
 
 interface AdBannerProps {
   variant?: 'sticky' | 'card';
@@ -190,19 +191,19 @@ export const AdBanner: React.FC<AdBannerProps> = ({ variant = 'card', style }) =
 
 const styles = StyleSheet.create({
   stickyAdBar: {
-    backgroundColor: '#F8FAFC',
-    borderTopWidth: 1.5,
-    borderTopColor: '#CBD5E1',
+    backgroundColor: theme.colors.surfaceMuted,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
     paddingVertical: 6,
     paddingHorizontal: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardAdContainer: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    backgroundColor: theme.colors.surfaceMuted,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingVertical: 12,
     paddingHorizontal: 14,
     alignItems: 'center',
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   adBadgePill: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: theme.colors.border,
     paddingHorizontal: 7,
     paddingVertical: 2,
     borderRadius: 6,
@@ -224,20 +225,20 @@ const styles = StyleSheet.create({
   },
   adBadgeText: {
     fontSize: 10,
-    fontWeight: '900',
-    color: '#64748B',
+    fontWeight: '800',
+    color: theme.colors.textSecondary,
     letterSpacing: 0.8,
   },
   cardAdTitle: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#475569',
+    fontWeight: '700',
+    color: theme.colors.textPrimary,
     marginTop: 2,
   },
   cardAdSub: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: theme.colors.textMuted,
     marginTop: 2,
   },
 });

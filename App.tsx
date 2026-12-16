@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { AdBanner, configureAdMob } from './src/components/AdBanner';
 import { CharacterAvatar } from './src/components/CharacterAvatar';
 import { ProfileModal } from './src/components/ProfileModal';
+import { theme } from './src/theme/theme';
 import {
   createProfile,
   deleteProfile,
@@ -246,7 +247,7 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color="#FFC72C" />
+          <ActivityIndicator size="large" color={theme.colors.cta} />
           <Text style={styles.loadingText}>Loading BeeReady: Spelling Bee Study...</Text>
         </SafeAreaView>
       </SafeAreaProvider>
@@ -415,35 +416,35 @@ export default function App() {
 const styles = StyleSheet.create({
   safeArea: {
     flex: 1,
-    backgroundColor: '#0F172A'
+    backgroundColor: theme.colors.brand
   },
   loadingWrap: {
     flex: 1,
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.background,
     justifyContent: 'center',
     alignItems: 'center'
   },
   loadingText: {
-    color: '#FFC72C',
-    fontSize: 20,
-    fontWeight: '900',
+    color: theme.colors.brand,
+    fontSize: 18,
+    fontWeight: '800',
     marginTop: 12
   },
   brandBar: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    backgroundColor: '#0F172A',
-    paddingHorizontal: 16,
+    backgroundColor: theme.colors.brand,
+    paddingHorizontal: theme.spacing.md,
     paddingVertical: 10,
-    borderBottomWidth: 3,
-    borderBottomColor: '#1E293B'
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.brandLight
   },
   beeLogoBadge: {
-    width: 36,
-    height: 36,
-    borderRadius: 12,
-    backgroundColor: '#FFC72C',
+    width: 34,
+    height: 34,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.ctaSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 8
@@ -451,114 +452,114 @@ const styles = StyleSheet.create({
   switchProfileBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E293B',
+    backgroundColor: theme.colors.brandLight,
     paddingRight: 14,
     paddingLeft: 4,
     paddingVertical: 4,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: '#334155',
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
     maxWidth: 190
   },
   switchProfileEmoji: {
     fontSize: 20
   },
   switchProfileName: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#FFFFFF'
+    fontSize: 15,
+    fontWeight: '800',
+    color: theme.colors.brandText
   },
   topStatsRow: {
     flexDirection: 'row',
-    gap: 10
+    gap: 8
   },
   topStatPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#1E293B',
+    backgroundColor: theme.colors.brandLight,
     paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderColor: '#334155',
+    paddingVertical: 6,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
     gap: 5
   },
   topStatIcon: {
-    fontSize: 18
+    fontSize: 16
   },
   topStatValue: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#FFC72C'
+    fontSize: 15,
+    fontWeight: '800',
+    color: theme.colors.cta
   },
   mainBody: {
     flex: 1,
-    backgroundColor: '#FFFDF7'
+    backgroundColor: theme.colors.background
   },
   tabBar: {
     flexDirection: 'row',
-    backgroundColor: '#0F172A',
-    borderTopWidth: 3,
-    borderTopColor: '#1E293B',
+    backgroundColor: theme.colors.brand,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.brandLight,
     paddingVertical: 8,
     paddingHorizontal: 12,
     gap: 8
   },
   tabItem: {
     flex: 1,
-    height: 52,
+    height: 50,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 16,
-    borderWidth: 2,
+    borderRadius: theme.radius.md,
+    borderWidth: 1.5,
     borderColor: 'transparent'
   },
   tabItemActive: {
-    backgroundColor: '#1E293B',
-    borderColor: '#FFC72C'
+    backgroundColor: theme.colors.brandLight,
+    borderColor: theme.colors.cta
   },
   tabIconWrap: {
     position: 'relative'
   },
   tabIcon: {
-    fontSize: 28
+    fontSize: 24
   },
   tabProfileAvatarCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: '#FFC72C',
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: theme.colors.ctaSoft,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderColor: '#F59E0B'
+    borderWidth: 1.5,
+    borderColor: theme.colors.cta
   },
   tabProfileAvatarEmoji: {
-    fontSize: 22
+    fontSize: 20
   },
   badgeCountBubble: {
     position: 'absolute',
     top: -6,
     right: -12,
-    backgroundColor: '#EF4444',
-    borderRadius: 999,
-    minWidth: 22,
-    height: 22,
+    backgroundColor: theme.colors.error,
+    borderRadius: theme.radius.pill,
+    minWidth: 20,
+    height: 20,
     paddingHorizontal: 5,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
-    borderColor: '#0F172A'
+    borderColor: theme.colors.brand
   },
   badgeCountText: {
-    color: '#FFFFFF',
+    color: theme.colors.brandText,
     fontSize: 11,
-    fontWeight: '900'
+    fontWeight: '800'
   },
   stickyAdBar: {
-    backgroundColor: '#F8FAFC',
-    borderTopWidth: 1.5,
-    borderTopColor: '#CBD5E1',
+    backgroundColor: theme.colors.surfaceMuted,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
     paddingVertical: 8,
     paddingHorizontal: 14,
     alignItems: 'center',
@@ -568,11 +569,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
-    borderRadius: 12,
+    borderColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.sm,
     paddingVertical: 8,
     paddingHorizontal: 14,
     maxWidth: 680,
@@ -580,15 +581,15 @@ const styles = StyleSheet.create({
     gap: 10
   },
   adBadgePill: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: theme.colors.border,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6
   },
   adBadgeText: {
     fontSize: 10,
-    fontWeight: '900',
-    color: '#64748B',
+    fontWeight: '800',
+    color: theme.colors.textSecondary,
     letterSpacing: 0.8
   },
   stickyAdTextCol: {
@@ -596,12 +597,12 @@ const styles = StyleSheet.create({
   },
   stickyAdTitle: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#475569'
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   stickyAdSub: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#94A3B8'
+    color: theme.colors.textMuted
   }
 });

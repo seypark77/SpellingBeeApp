@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { theme } from '../theme/theme';
 import { QuizSessionConfig, WordEntry, WordProgress } from '../types/spelling';
 import { speakWord } from '../utils/speechUtils';
 
@@ -218,10 +219,10 @@ export const ReviewScreen: React.FC<ReviewScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFDF7'
+    backgroundColor: theme.colors.background
   },
   content: {
-    padding: 16,
+    padding: 18,
     paddingBottom: 36,
     maxWidth: 720,
     width: '100%',
@@ -234,93 +235,91 @@ const styles = StyleSheet.create({
   },
   practiceActiveBtn: {
     flex: 1,
-    backgroundColor: '#EF4444',
-    paddingVertical: 18,
-    borderRadius: 22,
+    backgroundColor: theme.colors.cta,
+    paddingVertical: 16,
+    borderRadius: theme.radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 6,
-    borderBottomColor: '#B91C1C',
     flexDirection: 'row',
-    gap: 10
+    gap: 10,
+    ...theme.shadows.cta
   },
   practiceActiveBtnText: {
-    color: '#FFFFFF',
-    fontWeight: '900',
-    fontSize: 22
+    color: theme.colors.ctaText,
+    fontWeight: '800',
+    fontSize: 19
   },
   practiceAllBtn: {
     flex: 1,
-    backgroundColor: '#0F172A',
-    paddingVertical: 18,
-    borderRadius: 22,
+    backgroundColor: theme.colors.brand,
+    paddingVertical: 16,
+    borderRadius: theme.radius.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 6,
-    borderColor: '#FFC72C',
-    borderBottomColor: '#D97706',
     flexDirection: 'row',
-    gap: 10
+    gap: 10,
+    ...theme.shadows.card
   },
   practiceAllBtnText: {
-    color: '#FFC72C',
-    fontWeight: '900',
-    fontSize: 22
+    color: theme.colors.brandText,
+    fontWeight: '800',
+    fontSize: 19
   },
   bigBtnEmoji: {
-    fontSize: 28
+    fontSize: 24
   },
   disabledBtn: {
     opacity: 0.4
   },
   filterRow: {
     flexDirection: 'row',
-    backgroundColor: '#E2E8F0',
-    borderRadius: 18,
-    padding: 5,
+    backgroundColor: theme.colors.surfaceTint,
+    borderRadius: theme.radius.md,
+    padding: 4,
     marginBottom: 16,
-    gap: 6
+    gap: 6,
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   filterTab: {
     flex: 1,
-    paddingVertical: 12,
-    borderRadius: 14,
+    paddingVertical: 10,
+    borderRadius: theme.radius.sm,
     alignItems: 'center'
   },
   filterTabActive: {
-    backgroundColor: '#FFFFFF',
-    borderBottomWidth: 3,
-    borderBottomColor: '#CBD5E1'
+    backgroundColor: theme.colors.surface,
+    ...theme.shadows.card
   },
   filterTabText: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#64748B'
+    fontSize: 15,
+    fontWeight: '700',
+    color: theme.colors.textSecondary
   },
   filterTabTextActive: {
-    color: '#0F172A'
+    color: theme.colors.brand,
+    fontWeight: '800'
   },
   emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 26,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     paddingVertical: 48,
     alignItems: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: '#E2E8F0'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   emptyEmoji: {
-    fontSize: 64
+    fontSize: 56
   },
   wordCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 16,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 18,
     marginBottom: 14,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: '#E2E8F0'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   cardTopRow: {
     flexDirection: 'row',
@@ -335,49 +334,45 @@ const styles = StyleSheet.create({
     flex: 1
   },
   numBadge: {
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10
+    paddingVertical: 4,
+    borderRadius: theme.radius.sm
   },
   wordNumber: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: '#FFC72C'
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: theme.colors.cta
   },
   wordText: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 22,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   audioBtns: {
     flexDirection: 'row',
     gap: 8
   },
   audioPill: {
-    width: 46,
-    height: 46,
-    backgroundColor: '#FFC72C',
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    backgroundColor: theme.colors.cta,
+    borderRadius: theme.radius.sm,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706'
+    alignItems: 'center'
   },
   audioPillSlow: {
-    width: 46,
-    height: 46,
-    backgroundColor: '#E0F2FE',
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    backgroundColor: theme.colors.infoSoft,
+    borderRadius: theme.radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
-    borderColor: '#38BDF8',
-    borderBottomColor: '#0284C7'
+    borderWidth: 1,
+    borderColor: theme.colors.infoBorder
   },
   actionEmoji: {
-    fontSize: 20
+    fontSize: 19
   },
   metaRow: {
     flexDirection: 'row',
@@ -387,61 +382,63 @@ const styles = StyleSheet.create({
   },
   statusBadge: {
     paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 12
+    paddingVertical: 5,
+    borderRadius: theme.radius.sm
   },
   statusNeedsReview: {
-    backgroundColor: '#FEE2E2'
+    backgroundColor: theme.colors.errorSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.errorBorder
   },
   statusMastered: {
-    backgroundColor: '#DCFCE7'
+    backgroundColor: theme.colors.successSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.successBorder
   },
   statusBadgeText: {
-    fontSize: 15,
-    fontWeight: '900'
+    fontSize: 13.5,
+    fontWeight: '800'
   },
   statusTextNeedsReview: {
-    color: '#B91C1C'
+    color: theme.colors.errorText
   },
   statusTextMastered: {
-    color: '#15803D'
+    color: theme.colors.successText
   },
   cardFooterRight: {
     flexDirection: 'row',
     gap: 8
   },
   iconBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    width: 40,
+    height: 40,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surfaceTint,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
-    borderColor: '#CBD5E1'
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   iconBtnText: {
-    fontSize: 18
+    fontSize: 17
   },
   toggleMasteryBtn: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: '#F1F5F9',
+    width: 40,
+    height: 40,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surfaceTint,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
-    borderColor: '#CBD5E1'
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   toggleMasteryText: {
-    fontSize: 18
+    fontSize: 17
   },
   posAndDef: {
-    fontSize: 17,
-    color: '#1E293B',
+    fontSize: 16,
+    color: theme.colors.textPrimary,
     lineHeight: 24,
-    fontWeight: '600'
+    fontWeight: '500'
   }
 });

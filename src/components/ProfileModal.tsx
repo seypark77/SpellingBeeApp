@@ -9,6 +9,7 @@ import {
   View
 } from 'react-native';
 import { CharacterAvatar } from './CharacterAvatar';
+import { theme } from '../theme/theme';
 import { SpellerProfile } from '../types/spelling';
 import { AVATAR_OPTIONS, getBeeRank } from '../utils/spellingUtils';
 
@@ -187,7 +188,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 const styles = StyleSheet.create({
   overlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    backgroundColor: theme.colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16
@@ -196,13 +197,12 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 440,
     maxHeight: '88%',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
-    padding: 20,
-    borderWidth: 3,
-    borderBottomWidth: 6,
-    borderColor: '#FFC72C',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 22,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   headerRow: {
     flexDirection: 'row',
@@ -211,20 +211,20 @@ const styles = StyleSheet.create({
     marginBottom: 14
   },
   headerEmoji: {
-    fontSize: 34
+    fontSize: 32
   },
   closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F1F5F9',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: theme.colors.surfaceTint,
     justifyContent: 'center',
     alignItems: 'center'
   },
   closeBtnText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#475569'
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.colors.textSecondary
   },
   listScroll: {
     maxHeight: 320,
@@ -234,31 +234,29 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: 14,
-    borderRadius: 20,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#E2E8F0',
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     marginBottom: 10
   },
   profileItemActive: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#F59E0B',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.ctaSoft,
+    borderColor: theme.colors.cta
   },
   avatarCircle: {
-    width: 54,
-    height: 54,
-    borderRadius: 18,
-    backgroundColor: '#FEF3C7',
+    width: 52,
+    height: 52,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.ctaSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
-    borderWidth: 2,
-    borderColor: '#F59E0B'
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder
   },
   avatarEmoji: {
-    fontSize: 28
+    fontSize: 26
   },
   profileInfo: {
     flex: 1
@@ -270,49 +268,47 @@ const styles = StyleSheet.create({
     marginBottom: 4
   },
   profileName: {
-    fontSize: 20,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   activeCheck: {
-    fontSize: 18
+    fontSize: 17
   },
   profileStats: {
-    fontSize: 14,
-    color: '#334155',
-    fontWeight: '800'
+    fontSize: 13.5,
+    color: theme.colors.textPrimary,
+    fontWeight: '700'
   },
   deleteBtn: {
     padding: 8,
     marginLeft: 6
   },
   deleteBtnText: {
-    fontSize: 20
+    fontSize: 18
   },
   addProfileBtn: {
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingVertical: 14,
-    borderRadius: 18,
-    alignItems: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#334155'
+    borderRadius: theme.radius.md,
+    alignItems: 'center'
   },
   addProfileBtnText: {
-    fontSize: 24
+    fontSize: 22
   },
   createForm: {
     marginTop: 4
   },
   input: {
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderColor: '#CBD5E1',
-    borderRadius: 16,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1.5,
+    borderColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.md,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    fontSize: 18,
-    color: '#0F172A',
-    fontWeight: '800',
+    fontSize: 17,
+    color: theme.colors.brand,
+    fontWeight: '700',
     marginBottom: 14
   },
   avatarGrid: {
@@ -323,23 +319,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center'
   },
   avatarChoice: {
-    width: 50,
-    height: 50,
-    borderRadius: 16,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
+    width: 48,
+    height: 48,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
     justifyContent: 'center',
     alignItems: 'center'
   },
   avatarChoiceSelected: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.ctaSoft,
+    borderColor: theme.colors.cta
   },
   avatarChoiceEmoji: {
-    fontSize: 26
+    fontSize: 24
   },
   gradeList: {
     gap: 8,
@@ -348,25 +342,24 @@ const styles = StyleSheet.create({
   gradeOption: {
     paddingVertical: 12,
     paddingHorizontal: 14,
-    borderRadius: 16,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
     alignItems: 'center'
   },
   gradeOptionSelected: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.ctaSoft,
+    borderColor: theme.colors.cta
   },
   gradeOptionText: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#334155'
+    fontSize: 15,
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   gradeOptionTextSelected: {
-    color: '#92400E'
+    color: theme.colors.ctaSoftText,
+    fontWeight: '800'
   },
   formActions: {
     flexDirection: 'row',
@@ -375,28 +368,27 @@ const styles = StyleSheet.create({
   cancelBtn: {
     flex: 1,
     paddingVertical: 14,
-    borderRadius: 18,
-    backgroundColor: '#E2E8F0',
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceTint,
     alignItems: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#94A3B8'
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   cancelBtnText: {
-    fontSize: 22
+    fontSize: 20
   },
   saveBtn: {
     flex: 1.5,
     paddingVertical: 14,
-    borderRadius: 18,
-    backgroundColor: '#58CC02',
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.cta,
     alignItems: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A302'
+    ...theme.shadows.cta
   },
   saveBtnText: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#FFFFFF'
+    fontSize: 20,
+    fontWeight: '800',
+    color: theme.colors.ctaText
   },
   disabledBtn: {
     opacity: 0.45

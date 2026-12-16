@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { CharacterAvatar } from '../components/CharacterAvatar';
 import { CharacterWardrobeModal } from '../components/CharacterWardrobeModal';
+import { theme } from '../theme/theme';
 import {
   BadgeInfo,
   BeeLevel,
@@ -45,35 +46,35 @@ const LEVEL_CARDS: {
   title: string;
   grade: string;
   accentColor: string;
-  shadowColor: string;
-  bgTint: string;
+  pillBg: string;
+  pillText: string;
 }[] = [
   {
     level: 'One Bee',
     bees: '🐝',
     title: 'One Bee',
     grade: 'Beginner',
-    accentColor: '#F59E0B',
-    shadowColor: '#B45309',
-    bgTint: '#FFFBEB'
+    accentColor: theme.colors.cta,
+    pillBg: theme.colors.ctaSoft,
+    pillText: theme.colors.ctaSoftText
   },
   {
     level: 'Two Bee',
     bees: '🐝🐝',
     title: 'Two Bee',
     grade: 'Intermediate',
-    accentColor: '#0284C7',
-    shadowColor: '#0369A1',
-    bgTint: '#F0F9FF'
+    accentColor: theme.colors.brand,
+    pillBg: theme.colors.surfaceTint,
+    pillText: theme.colors.brand
   },
   {
     level: 'Three Bee',
     bees: '🐝🐝🐝',
     title: 'Three Bee',
     grade: 'Advanced',
-    accentColor: '#7C3AED',
-    shadowColor: '#5B21B6',
-    bgTint: '#F5F3FF'
+    accentColor: theme.colors.brandLight,
+    pillBg: theme.colors.surfaceTint,
+    pillText: theme.colors.brandLight
   }
 ];
 
@@ -225,21 +226,14 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
         </TouchableOpacity>
       )}
 
-      {/* Compact Duolingo-Style Level Cards */}
+      {/* Compact Level Cards */}
       {LEVEL_CARDS.map((card) => {
         const stats = getLevelStats(card.level);
         const pct = Math.round((stats.mastered / stats.total) * 100);
         return (
           <TouchableOpacity
             key={card.level}
-            style={[
-              styles.levelCard,
-              {
-                backgroundColor: card.bgTint,
-                borderColor: card.accentColor,
-                borderBottomColor: card.shadowColor
-              }
-            ]}
+            style={styles.levelCard}
             onPress={() => openLevelSetup(card.level)}
             activeOpacity={0.85}
           >
@@ -248,21 +242,13 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 <Text style={styles.levelBees}>{card.bees}</Text>
                 <View style={styles.levelTitleRow}>
                   <Text style={styles.levelTitle}>{card.title}</Text>
-                  <View style={[styles.gradePill, { backgroundColor: card.accentColor }]}>
-                    <Text style={styles.gradePillText}>{card.grade}</Text>
+                  <View style={[styles.gradePill, { backgroundColor: card.pillBg }]}>
+                    <Text style={[styles.gradePillText, { color: card.pillText }]}>{card.grade}</Text>
                   </View>
                 </View>
               </View>
 
-              <View
-                style={[
-                  styles.playCircleBtn,
-                  {
-                    backgroundColor: card.accentColor,
-                    borderBottomColor: card.shadowColor
-                  }
-                ]}
-              >
+              <View style={[styles.playCircleBtn, { backgroundColor: card.accentColor }]}>
                 <Text style={styles.playCircleIcon}>▶</Text>
               </View>
             </View>
@@ -633,23 +619,23 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
 const styles = StyleSheet.create({
   outerWrap: {
     flex: 1,
-    backgroundColor: '#FFFDF7'
+    backgroundColor: theme.colors.background
   },
   container: {
     flex: 1,
-    backgroundColor: '#FFFDF7'
+    backgroundColor: theme.colors.background
   },
   content: {
-    padding: 16,
-    paddingBottom: 24,
+    padding: 18,
+    paddingBottom: 28,
     maxWidth: 720,
     width: '100%',
     alignSelf: 'center'
   },
   stickyAdBar: {
-    backgroundColor: '#F8FAFC',
-    borderTopWidth: 1.5,
-    borderTopColor: '#CBD5E1',
+    backgroundColor: theme.colors.surfaceMuted,
+    borderTopWidth: 1,
+    borderTopColor: theme.colors.border,
     paddingVertical: 8,
     paddingHorizontal: 14,
     alignItems: 'center',
@@ -659,11 +645,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1.5,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
-    borderRadius: 12,
+    borderColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.sm,
     paddingVertical: 8,
     paddingHorizontal: 14,
     maxWidth: 680,
@@ -671,15 +657,15 @@ const styles = StyleSheet.create({
     gap: 10
   },
   adBadgePill: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: theme.colors.border,
     paddingHorizontal: 7,
     paddingVertical: 3,
     borderRadius: 6
   },
   adBadgeText: {
     fontSize: 10,
-    fontWeight: '900',
-    color: '#64748B',
+    fontWeight: '800',
+    color: theme.colors.textSecondary,
     letterSpacing: 0.8
   },
   stickyAdTextCol: {
@@ -687,22 +673,22 @@ const styles = StyleSheet.create({
   },
   stickyAdTitle: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#475569'
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   stickyAdSub: {
     fontSize: 10,
     fontWeight: '600',
-    color: '#94A3B8'
+    color: theme.colors.textMuted
   },
   heroCard: {
-    backgroundColor: '#0F172A',
-    borderRadius: 24,
-    padding: 16,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 18,
     marginBottom: 16,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: '#FFC72C'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   rankBox: {
     flexDirection: 'row',
@@ -711,13 +697,13 @@ const styles = StyleSheet.create({
   rankIconBox: {
     width: 60,
     height: 60,
-    borderRadius: 20,
-    backgroundColor: '#FFFBEB',
+    borderRadius: theme.radius.lg,
+    backgroundColor: theme.colors.ctaSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 14,
-    borderWidth: 2,
-    borderColor: '#FFC72C'
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder
   },
   rankBigEmoji: {
     fontSize: 34
@@ -729,54 +715,53 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 6,
+    marginBottom: 8,
     flexWrap: 'wrap',
     gap: 4
   },
   rankTitle: {
-    fontSize: 16.5,
-    fontWeight: '900',
-    color: '#FFC72C',
+    fontSize: 17,
+    fontWeight: '800',
+    color: theme.colors.brand,
     flexShrink: 1
   },
   rankPtsText: {
-    fontSize: 12.5,
-    fontWeight: '900',
-    color: '#FDE68A'
+    fontSize: 12,
+    fontWeight: '800',
+    color: theme.colors.ctaSoftText
   },
   rankPtsBadge: {
-    backgroundColor: '#1E293B',
-    paddingHorizontal: 7,
-    paddingVertical: 2.5,
-    borderRadius: 8,
+    backgroundColor: theme.colors.ctaSoft,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: '#334155',
+    borderColor: theme.colors.ctaSoftBorder,
     flexShrink: 0
   },
   progressBarBg: {
-    height: 12,
-    backgroundColor: '#334155',
-    borderRadius: 999,
+    height: 10,
+    backgroundColor: theme.colors.surfaceTint,
+    borderRadius: theme.radius.pill,
     overflow: 'hidden'
   },
   progressBarFill: {
     height: '100%',
-    backgroundColor: '#FFC72C',
-    borderRadius: 999
+    backgroundColor: theme.colors.cta,
+    borderRadius: theme.radius.pill
   },
   reviewBanner: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#FEF2F2',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#EF4444',
-    borderBottomColor: '#B91C1C',
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    marginBottom: 10
+    backgroundColor: theme.colors.errorSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.errorBorder,
+    borderRadius: theme.radius.lg,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 12,
+    ...theme.shadows.card
   },
   reviewBannerLeft: {
     flexDirection: 'row',
@@ -785,41 +770,41 @@ const styles = StyleSheet.create({
     flex: 1
   },
   reviewBannerEmoji: {
-    fontSize: 26
+    fontSize: 24
   },
   reviewBannerTitle: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#991B1B'
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.colors.errorText
   },
   reviewPlayCircle: {
-    width: 38,
-    height: 38,
-    borderRadius: 13,
-    backgroundColor: '#EF4444',
+    width: 36,
+    height: 36,
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.error,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: '#991B1B'
+    alignItems: 'center'
   },
   reviewPlayIcon: {
-    color: '#FFFFFF',
-    fontSize: 16,
-    fontWeight: '900'
+    color: theme.colors.brandText,
+    fontSize: 14,
+    fontWeight: '800'
   },
   levelCard: {
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    marginBottom: 10,
-    borderWidth: 2,
-    borderBottomWidth: 4
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   levelCardTop: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 8
+    marginBottom: 10
   },
   levelLeft: {
     flexDirection: 'row',
@@ -834,35 +819,33 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap'
   },
   levelBees: {
-    fontSize: 24
+    fontSize: 22
   },
   levelTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   gradePill: {
-    paddingHorizontal: 8,
-    paddingVertical: 2.5,
-    borderRadius: 999
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: theme.radius.pill
   },
   gradePillText: {
-    color: '#FFFFFF',
     fontSize: 11,
-    fontWeight: '900'
+    fontWeight: '800'
   },
   playCircleBtn: {
     width: 38,
     height: 38,
-    borderRadius: 13,
+    borderRadius: theme.radius.sm,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 3
+    alignItems: 'center'
   },
   playCircleIcon: {
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '900'
+    color: theme.colors.brandText,
+    fontSize: 15,
+    fontWeight: '800'
   },
   levelProgressSection: {
     flexDirection: 'row',
@@ -871,14 +854,14 @@ const styles = StyleSheet.create({
   },
   levelBarBg: {
     flex: 1,
-    height: 10,
-    backgroundColor: 'rgba(15, 23, 42, 0.12)',
-    borderRadius: 999,
+    height: 8,
+    backgroundColor: theme.colors.surfaceTint,
+    borderRadius: theme.radius.pill,
     overflow: 'hidden'
   },
   levelBarFill: {
     height: '100%',
-    borderRadius: 999
+    borderRadius: theme.radius.pill
   },
   levelProgressLabels: {
     flexDirection: 'row',
@@ -887,63 +870,60 @@ const styles = StyleSheet.create({
   },
   levelProgressText: {
     fontSize: 12.5,
-    fontWeight: '900',
-    color: '#334155'
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   levelNeedsReviewText: {
     fontSize: 12.5,
-    fontWeight: '900',
-    color: '#DC2626'
+    fontWeight: '700',
+    color: theme.colors.error
   },
   allWordsCard: {
-    backgroundColor: '#0F172A',
-    borderRadius: 18,
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    marginBottom: 14,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#FFC72C',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.brand,
+    borderRadius: theme.radius.lg,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    marginBottom: 18,
+    borderWidth: 1,
+    borderColor: theme.colors.brandLight,
+    ...theme.shadows.card
   },
   allWordsTrophy: {
-    fontSize: 26
+    fontSize: 24
   },
   allWordsTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: '#FFFFFF'
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.colors.brandText
   },
   allWordsCount: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#FDE68A'
+    fontWeight: '700',
+    color: theme.colors.ctaSoftBorder
   },
   allWordsPlayBtn: {
     width: 38,
     height: 38,
-    borderRadius: 13,
-    backgroundColor: '#FFC72C',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.cta,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: '#D97706'
+    alignItems: 'center'
   },
   allWordsPlayIcon: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 15,
+    fontWeight: '800',
+    color: theme.colors.ctaText
   },
   allWordsBarBg: {
-    height: 10,
-    backgroundColor: '#334155',
-    borderRadius: 999,
+    height: 8,
+    backgroundColor: theme.colors.brandLight,
+    borderRadius: theme.radius.pill,
     overflow: 'hidden'
   },
   allWordsBarFill: {
     height: '100%',
-    backgroundColor: '#FFC72C',
-    borderRadius: 999
+    backgroundColor: theme.colors.cta,
+    borderRadius: theme.radius.pill
   },
   iconSectionHeader: {
     flexDirection: 'row',
@@ -953,48 +933,47 @@ const styles = StyleSheet.create({
     marginTop: 4
   },
   iconSectionEmoji: {
-    fontSize: 28
+    fontSize: 24
   },
   iconSectionCount: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   ranksScroll: {
     gap: 10,
     paddingBottom: 18
   },
   rankStepCard: {
-    width: 92,
-    backgroundColor: '#F1F5F9',
-    borderRadius: 20,
+    width: 90,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     paddingVertical: 14,
     paddingHorizontal: 8,
     alignItems: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
-    opacity: 0.55
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    opacity: 0.6
   },
   rankStepUnlocked: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#F59E0B',
-    opacity: 1
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.cta,
+    opacity: 1,
+    ...theme.shadows.card
   },
   rankStepCurrent: {
-    borderWidth: 2.5,
-    borderBottomWidth: 5,
-    borderColor: '#D97706',
-    backgroundColor: '#FEF3C7'
+    borderWidth: 2,
+    borderColor: theme.colors.cta,
+    backgroundColor: theme.colors.ctaSoft
   },
   rankStepEmoji: {
-    fontSize: 34,
+    fontSize: 32,
     marginBottom: 6
   },
   rankStepPts: {
-    fontSize: 13,
-    fontWeight: '900',
-    color: '#92400E'
+    fontSize: 12.5,
+    fontWeight: '800',
+    color: theme.colors.ctaSoftText
   },
   badgeGrid: {
     flexDirection: 'row',
@@ -1004,22 +983,21 @@ const styles = StyleSheet.create({
   badgeCard: {
     width: '30%',
     flexGrow: 1,
-    backgroundColor: '#F8FAFC',
-    borderRadius: 20,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     paddingVertical: 14,
     paddingHorizontal: 8,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#E2E8F0',
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     alignItems: 'center'
   },
   badgeCardUnlocked: {
-    backgroundColor: '#FFFBEB',
-    borderColor: '#F59E0B',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.surface,
+    borderColor: theme.colors.cta,
+    ...theme.shadows.card
   },
   badgeEmoji: {
-    fontSize: 34,
+    fontSize: 32,
     marginBottom: 6
   },
   badgeEmojiLocked: {
@@ -1027,8 +1005,8 @@ const styles = StyleSheet.create({
   },
   badgeTitle: {
     fontSize: 12,
-    fontWeight: '900',
-    color: '#0F172A',
+    fontWeight: '700',
+    color: theme.colors.brand,
     textAlign: 'center',
     marginBottom: 4
   },
@@ -1037,7 +1015,7 @@ const styles = StyleSheet.create({
   },
   modalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.75)',
+    backgroundColor: theme.colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 16
@@ -1045,13 +1023,12 @@ const styles = StyleSheet.create({
   modalCard: {
     width: '100%',
     maxWidth: 420,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     padding: 22,
-    borderWidth: 3,
-    borderBottomWidth: 6,
-    borderColor: '#FFC72C',
-    borderBottomColor: '#D97706'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1060,22 +1037,22 @@ const styles = StyleSheet.create({
     marginBottom: 18
   },
   modalTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 22,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   closeBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: '#F1F5F9',
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: theme.colors.surfaceTint,
     justifyContent: 'center',
     alignItems: 'center'
   },
   closeBtnText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#475569'
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.colors.textSecondary
   },
   optionRow: {
     flexDirection: 'row',
@@ -1086,99 +1063,92 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 12,
     paddingHorizontal: 8,
-    borderRadius: 16,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center'
   },
   filterTileText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#334155'
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   countTile: {
     flex: 1,
-    paddingVertical: 16,
-    borderRadius: 18,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
+    paddingVertical: 14,
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center'
   },
   countTileNumber: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#334155'
+    fontSize: 20,
+    fontWeight: '800',
+    color: theme.colors.textPrimary
   },
   orderTile: {
     flex: 1,
     paddingVertical: 14,
-    borderRadius: 18,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
+    borderRadius: theme.radius.md,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center'
   },
   orderTileEmoji: {
-    fontSize: 30
+    fontSize: 26
   },
   rangeTile: {
     flex: 1,
     paddingVertical: 12,
-    borderRadius: 16,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center'
   },
   rangeTileText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#334155'
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   optionBtnActive: {
-    backgroundColor: '#FEF3C7',
-    borderColor: '#F59E0B',
-    borderBottomColor: '#D97706'
+    backgroundColor: theme.colors.ctaSoft,
+    borderColor: theme.colors.cta
   },
   optionBtnTextActive: {
-    color: '#92400E'
+    color: theme.colors.ctaSoftText
   },
   launchQuizBtn: {
-    backgroundColor: '#58CC02',
-    paddingVertical: 16,
-    borderRadius: 20,
+    backgroundColor: theme.colors.cta,
+    paddingVertical: 15,
+    borderRadius: theme.radius.md,
     alignItems: 'center',
-    borderBottomWidth: 5,
-    borderBottomColor: '#46A302',
-    marginTop: 4
+    marginTop: 4,
+    ...theme.shadows.cta
   },
   launchQuizBtnText: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#FFFFFF',
-    letterSpacing: 0.5
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.colors.ctaText,
+    letterSpacing: 0.4
   },
   detailPopupCard: {
     width: '100%',
     maxWidth: 380,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 28,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     padding: 22,
-    borderWidth: 3,
-    borderBottomWidth: 6,
-    borderColor: '#FFC72C',
-    borderBottomColor: '#D97706',
-    alignItems: 'center'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    alignItems: 'center',
+    ...theme.shadows.card
   },
   detailPopupHeader: {
     width: '100%',
@@ -1188,35 +1158,35 @@ const styles = StyleSheet.create({
     marginBottom: 8
   },
   detailPopupEmoji: {
-    fontSize: 48
+    fontSize: 44
   },
   detailPopupTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#0F172A',
+    fontSize: 20,
+    fontWeight: '800',
+    color: theme.colors.brand,
     textAlign: 'center',
     marginBottom: 8
   },
   detailPointsPill: {
-    backgroundColor: '#FFFBEB',
+    backgroundColor: theme.colors.ctaSoft,
     paddingHorizontal: 12,
     paddingVertical: 5,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder,
     marginBottom: 10
   },
   detailPointsText: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#B45309'
+    fontWeight: '700',
+    color: theme.colors.ctaSoftText
   },
   detailPopupDesc: {
     fontSize: 15,
-    color: '#475569',
+    color: theme.colors.textSecondary,
     textAlign: 'center',
     lineHeight: 22,
-    fontWeight: '600',
+    fontWeight: '500',
     marginBottom: 16
   },
   detailStatusRow: {
@@ -1227,52 +1197,46 @@ const styles = StyleSheet.create({
   detailStatusBadge: {
     paddingHorizontal: 14,
     paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1.5
+    borderRadius: theme.radius.sm,
+    borderWidth: 1
   },
   statusBadgeUnlocked: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981'
+    backgroundColor: theme.colors.successSoft,
+    borderColor: theme.colors.successBorder
   },
   statusBadgeTextUnlocked: {
     fontSize: 13,
-    fontWeight: '900',
-    color: '#065F46'
+    fontWeight: '800',
+    color: theme.colors.successText
   },
   statusBadgeLocked: {
-    backgroundColor: '#F1F5F9',
-    borderColor: '#CBD5E1'
+    backgroundColor: theme.colors.surfaceTint,
+    borderColor: theme.colors.border
   },
   statusBadgeTextLocked: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#64748B'
+    fontWeight: '700',
+    color: theme.colors.textSecondary
   },
   detailDoneBtn: {
     width: '100%',
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingVertical: 14,
-    borderRadius: 16,
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#334155'
+    borderRadius: theme.radius.md,
+    alignItems: 'center'
   },
   detailDoneBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.brandText,
     fontSize: 16,
-    fontWeight: '900'
+    fontWeight: '800'
   },
   characterHeroRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12
+    gap: 14
   },
   characterStageTouchable: {
-    borderRadius: 20,
-    shadowColor: '#D97706',
-    shadowOpacity: 0.16,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
+    borderRadius: theme.radius.lg,
     flexShrink: 0
   },
   characterMetaCol: {
@@ -1283,43 +1247,42 @@ const styles = StyleSheet.create({
   characterShopActionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 6,
-    marginBottom: 6,
+    marginTop: 8,
+    marginBottom: 8,
     flexWrap: 'wrap'
   },
   spendableHoneyPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
-    borderRadius: 9,
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    gap: 4
+    backgroundColor: theme.colors.ctaSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder,
+    borderRadius: theme.radius.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    gap: 5
   },
   spendableHoneyLabel: {
-    fontSize: 10.5,
-    fontWeight: '800',
-    color: '#92400E'
+    fontSize: 11,
+    fontWeight: '700',
+    color: theme.colors.ctaSoftText
   },
   spendableHoneyValue: {
-    fontSize: 11.5,
-    fontWeight: '900',
-    color: '#B45309'
+    fontSize: 12,
+    fontWeight: '800',
+    color: theme.colors.ctaSoftText
   },
   dressUpShopBtn: {
-    backgroundColor: '#0F172A',
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    borderRadius: 12,
+    backgroundColor: theme.colors.cta,
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: theme.radius.sm,
     alignItems: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: '#334155'
+    ...theme.shadows.cta
   },
   dressUpShopBtnText: {
-    color: '#FDE047',
-    fontSize: 12.5,
-    fontWeight: '900'
+    color: theme.colors.ctaText,
+    fontSize: 13,
+    fontWeight: '800'
   }
 });

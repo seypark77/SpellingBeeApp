@@ -7,6 +7,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
+import { theme } from '../theme/theme';
 import { BeeLevel, WordEntry, WordProgress } from '../types/spelling';
 import { speakLettersOutLoud, speakText, speakWord } from '../utils/speechUtils';
 
@@ -76,7 +77,7 @@ export const StudyListScreen: React.FC<StudyListScreenProps> = ({
             value={searchQuery}
             onChangeText={setSearchQuery}
             placeholder="🔍  #1–450..."
-            placeholderTextColor="#94A3B8"
+            placeholderTextColor={theme.colors.textMuted}
             autoCorrect={false}
           />
 
@@ -217,15 +218,15 @@ export const StudyListScreen: React.FC<StudyListScreenProps> = ({
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#FFFDF7'
+    backgroundColor: theme.colors.background
   },
   topControls: {
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingHorizontal: 16,
     paddingTop: 12,
     paddingBottom: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: '#1E293B'
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.brandLight
   },
   searchRow: {
     flexDirection: 'row',
@@ -234,33 +235,32 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
+    backgroundColor: theme.colors.brandLight,
+    borderRadius: theme.radius.md,
     paddingHorizontal: 16,
     paddingVertical: 11,
-    color: '#FFFFFF',
-    fontSize: 17,
-    fontWeight: '800',
-    borderWidth: 2,
-    borderColor: '#334155'
+    color: theme.colors.brandText,
+    fontSize: 16,
+    fontWeight: '700',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)'
   },
   hideToggleBtn: {
-    width: 52,
-    height: 50,
-    backgroundColor: '#1E293B',
-    borderRadius: 16,
+    width: 50,
+    height: 48,
+    backgroundColor: theme.colors.brandLight,
+    borderRadius: theme.radius.md,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#334155'
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)'
   },
   hideToggleBtnActive: {
-    backgroundColor: '#FFC72C',
-    borderColor: '#D97706'
+    backgroundColor: theme.colors.cta,
+    borderColor: theme.colors.ctaDark
   },
   hideToggleEmoji: {
-    fontSize: 24
+    fontSize: 22
   },
   levelFilterRow: {
     flexDirection: 'row',
@@ -269,41 +269,41 @@ const styles = StyleSheet.create({
   levelPill: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 14,
-    backgroundColor: '#1E293B',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.brandLight,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#334155'
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)'
   },
   levelPillActive: {
-    backgroundColor: '#FFC72C',
-    borderColor: '#D97706'
+    backgroundColor: theme.colors.cta,
+    borderColor: theme.colors.cta
   },
   levelPillText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#CBD5E1'
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.colors.borderStrong
   },
   levelPillTextActive: {
-    color: '#0F172A'
+    color: theme.colors.ctaText,
+    fontWeight: '800'
   },
   listContent: {
-    padding: 14,
+    padding: 16,
     paddingBottom: 32,
     maxWidth: 720,
     width: '100%',
     alignSelf: 'center'
   },
   wordCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 16,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 18,
     marginBottom: 14,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: '#E2E8F0'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   cardHeader: {
     flexDirection: 'row',
@@ -318,15 +318,15 @@ const styles = StyleSheet.create({
     flex: 1
   },
   numBadge: {
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10
+    paddingVertical: 4,
+    borderRadius: theme.radius.sm
   },
   numBadgeText: {
-    color: '#FFC72C',
-    fontSize: 13,
-    fontWeight: '900'
+    color: theme.colors.cta,
+    fontSize: 12.5,
+    fontWeight: '800'
   },
   wordNameRow: {
     flexDirection: 'row',
@@ -335,82 +335,76 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap'
   },
   wordTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 22,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   statusEmoji: {
-    fontSize: 18
+    fontSize: 17
   },
   hiddenMaskBtn: {
-    backgroundColor: '#FEF3C7',
-    paddingHorizontal: 18,
+    backgroundColor: theme.colors.ctaSoft,
+    paddingHorizontal: 16,
     paddingVertical: 8,
-    borderRadius: 14,
-    borderWidth: 2,
-    borderBottomWidth: 4,
-    borderColor: '#F59E0B'
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder
   },
   hiddenMaskText: {
-    fontSize: 22
+    fontSize: 20
   },
   audioRow: {
     flexDirection: 'row',
     gap: 8
   },
   hearBtn: {
-    width: 46,
-    height: 46,
-    backgroundColor: '#FFC72C',
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    backgroundColor: theme.colors.cta,
+    borderRadius: theme.radius.sm,
     justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706'
+    alignItems: 'center'
   },
   slowBtn: {
-    width: 46,
-    height: 46,
-    backgroundColor: '#E0F2FE',
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    backgroundColor: theme.colors.infoSoft,
+    borderRadius: theme.radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
-    borderColor: '#38BDF8',
-    borderBottomColor: '#0284C7'
+    borderWidth: 1,
+    borderColor: theme.colors.infoBorder
   },
   spellBtn: {
-    width: 46,
-    height: 46,
-    backgroundColor: '#F1F5F9',
-    borderRadius: 14,
+    width: 44,
+    height: 44,
+    backgroundColor: theme.colors.surfaceTint,
+    borderRadius: theme.radius.sm,
     justifyContent: 'center',
     alignItems: 'center',
-    borderWidth: 1.5,
-    borderBottomWidth: 4,
-    borderColor: '#CBD5E1'
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   actionEmoji: {
-    fontSize: 20
+    fontSize: 19
   },
   definitionText: {
-    fontSize: 17,
-    color: '#1E293B',
+    fontSize: 16.5,
+    color: theme.colors.textPrimary,
     lineHeight: 24,
-    fontWeight: '600',
-    marginBottom: 10
+    fontWeight: '500',
+    marginBottom: 12
   },
   exampleBox: {
-    backgroundColor: '#F8FAFC',
-    padding: 12,
-    borderRadius: 16,
-    borderLeftWidth: 4,
-    borderLeftColor: '#FFC72C'
+    backgroundColor: theme.colors.background,
+    padding: 14,
+    borderRadius: theme.radius.md,
+    borderLeftWidth: 3.5,
+    borderLeftColor: theme.colors.cta
   },
   exampleText: {
     fontSize: 15,
-    color: '#334155',
+    color: theme.colors.textPrimary,
     fontStyle: 'italic',
     lineHeight: 22,
     marginBottom: 8
@@ -421,15 +415,14 @@ const styles = StyleSheet.create({
     gap: 8
   },
   miniIconBtn: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.colors.surface,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderBottomWidth: 3,
-    borderColor: '#CBD5E1'
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border
   },
   miniIconEmoji: {
-    fontSize: 16
+    fontSize: 15
   }
 });

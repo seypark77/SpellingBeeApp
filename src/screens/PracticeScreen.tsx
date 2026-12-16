@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 import { AdBanner } from '../components/AdBanner';
 import { ConfettiBurst } from '../components/ConfettiBurst';
+import { theme } from '../theme/theme';
 import { BADGES, checkSpellingAnswer, computeLetterDiff } from '../utils/spellingUtils';
 import {
   playCorrectSound,
@@ -421,7 +422,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                   }}
                   activeOpacity={0.85}
                 >
-                  <Ionicons name="mic-outline" size={22} color="#92400E" />
+                  <Ionicons name="mic-outline" size={22} color={theme.colors.brand} />
                   <Text style={styles.voiceAttemptTriggerText}>Speak</Text>
                 </TouchableOpacity>
               </View>
@@ -437,7 +438,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 <Text style={styles.nativeInputPrompt}>
                   {Platform.OS === 'web' ? 'Type spelling or tap' : 'Type on the keyboard or tap'}
                 </Text>
-                <Ionicons name="mic-outline" size={18} color="#0F172A" style={{ marginLeft: 4 }} />
+                <Ionicons name="mic-outline" size={18} color={theme.colors.brand} style={{ marginLeft: 4 }} />
               </View>
               <TouchableOpacity
                 style={styles.backToCluesBtn}
@@ -460,7 +461,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 value={typedSpelling}
                 onChangeText={setTypedSpelling}
                 placeholder={isListening ? "Listening... speak now" : "Type here or tap mic..."}
-                placeholderTextColor={isListening ? "#0284C7" : "#94A3B8"}
+                placeholderTextColor={isListening ? theme.colors.infoText : theme.colors.textMuted}
                 autoFocus={!isListening}
                 autoCorrect={false}
                 spellCheck={false}
@@ -490,7 +491,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 <Ionicons
                   name={isListening ? 'stop-circle' : 'mic-outline'}
                   size={22}
-                  color={isListening ? '#0284C7' : '#92400E'}
+                  color={isListening ? theme.colors.infoText : theme.colors.brand}
                 />
               </TouchableOpacity>
             </View>
@@ -500,7 +501,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
                 <Ionicons
                   name={isListening ? 'mic' : 'mic-outline'}
                   size={15}
-                  color={isListening ? '#0369A1' : '#475569'}
+                  color={isListening ? theme.colors.infoText : theme.colors.textSecondary}
                   style={{ marginRight: 6 }}
                 />
                 <Text style={[styles.speechStatusText, isListening && styles.speechStatusTextListening]}>
@@ -826,27 +827,27 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
 const styles = StyleSheet.create({
   outerWrap: {
     flex: 1,
-    backgroundColor: '#FFFDF7'
+    backgroundColor: theme.colors.background
   },
   stageHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderBottomWidth: 3,
-    borderBottomColor: '#FFC72C'
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.brandLight
   },
   exitBtn: {
-    backgroundColor: '#1E293B',
+    backgroundColor: theme.colors.brandLight,
     paddingHorizontal: 12,
     paddingVertical: 7,
-    borderRadius: 10
+    borderRadius: theme.radius.sm
   },
   exitBtnText: {
-    color: '#F8FAFC',
-    fontWeight: '800',
+    color: theme.colors.brandText,
+    fontWeight: '700',
     fontSize: 14
   },
   headerCenter: {
@@ -855,14 +856,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8
   },
   stageHeaderTitle: {
-    color: '#FFC72C',
-    fontWeight: '900',
+    color: theme.colors.cta,
+    fontWeight: '800',
     fontSize: 15
   },
   stageProgressText: {
-    color: '#CBD5E1',
+    color: theme.colors.borderStrong,
     fontSize: 12,
-    fontWeight: '700',
+    fontWeight: '600',
     marginTop: 2
   },
   stageStatsRight: {
@@ -870,11 +871,11 @@ const styles = StyleSheet.create({
     gap: 6
   },
   stageStatPill: {
-    backgroundColor: '#1E293B',
-    color: '#FDE68A',
-    paddingHorizontal: 8,
+    backgroundColor: theme.colors.brandLight,
+    color: theme.colors.ctaSoftBorder,
+    paddingHorizontal: 9,
     paddingVertical: 4,
-    borderRadius: 8,
+    borderRadius: theme.radius.sm,
     fontSize: 13,
     fontWeight: '800'
   },
@@ -882,41 +883,41 @@ const styles = StyleSheet.create({
     flex: 1
   },
   scrollContent: {
-    padding: 14,
+    padding: 18,
     paddingBottom: 28,
     maxWidth: 680,
     width: '100%',
     alignSelf: 'center'
   },
   pronouncerCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 18,
-    borderWidth: 2,
-    borderColor: '#FDE68A',
-    marginBottom: 16
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    marginBottom: 16,
+    ...theme.shadows.card
   },
   hearSingleMainBtn: {
     width: '100%',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFC72C',
-    paddingVertical: 18,
+    backgroundColor: theme.colors.cta,
+    paddingVertical: 16,
     paddingHorizontal: 16,
-    borderRadius: 16,
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
-    marginBottom: 14
+    borderRadius: theme.radius.md,
+    marginBottom: 14,
+    ...theme.shadows.cta
   },
   hearMainEmoji: {
-    fontSize: 24,
+    fontSize: 22,
     marginRight: 8
   },
   hearMainTitle: {
-    fontSize: 19,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.colors.ctaText
   },
   attemptActionsRow: {
     flexDirection: 'row',
@@ -926,46 +927,42 @@ const styles = StyleSheet.create({
   },
   attemptTriggerBtn: {
     flex: 1.2,
-    backgroundColor: '#0F172A',
-    paddingVertical: 18,
-    borderRadius: 16,
-    borderBottomWidth: 4,
-    borderBottomColor: '#334155',
+    backgroundColor: theme.colors.brand,
+    paddingVertical: 16,
+    borderRadius: theme.radius.md,
     alignItems: 'center',
     justifyContent: 'center'
   },
   attemptTriggerText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#FFC72C',
-    letterSpacing: 0.5
+    fontSize: 17,
+    fontWeight: '800',
+    color: theme.colors.brandText,
+    letterSpacing: 0.3
   },
   voiceAttemptTriggerBtn: {
     flex: 1,
     flexDirection: 'row',
-    backgroundColor: '#FFFBEB',
-    borderWidth: 2,
-    borderColor: '#F59E0B',
-    borderBottomWidth: 4,
-    borderBottomColor: '#D97706',
-    borderRadius: 16,
-    paddingVertical: 18,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.md,
+    paddingVertical: 16,
     paddingHorizontal: 12,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6
   },
   voiceAttemptTriggerText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#92400E'
+    fontSize: 17,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   adBannerContainer: {
-    backgroundColor: '#F8FAFC',
-    borderRadius: 16,
-    borderWidth: 1.5,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
     borderStyle: 'dashed',
-    borderColor: '#CBD5E1',
+    borderColor: theme.colors.borderStrong,
     paddingVertical: 18,
     paddingHorizontal: 16,
     alignItems: 'center',
@@ -973,7 +970,7 @@ const styles = StyleSheet.create({
     marginTop: 8
   },
   adBadgePill: {
-    backgroundColor: '#E2E8F0',
+    backgroundColor: theme.colors.border,
     paddingHorizontal: 8,
     paddingVertical: 2,
     borderRadius: 6,
@@ -981,128 +978,129 @@ const styles = StyleSheet.create({
   },
   adBadgeText: {
     fontSize: 10,
-    fontWeight: '900',
-    color: '#64748B',
+    fontWeight: '800',
+    color: theme.colors.textSecondary,
     letterSpacing: 0.8
   },
   adBannerTitle: {
     fontSize: 14,
-    fontWeight: '800',
-    color: '#475569'
+    fontWeight: '700',
+    color: theme.colors.textPrimary
   },
   adBannerSub: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#94A3B8',
+    color: theme.colors.textMuted,
     marginTop: 2
   },
   nativeInputCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
-    padding: 18,
-    borderWidth: 2,
-    borderColor: '#F59E0B',
-    marginBottom: 12
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    marginBottom: 14,
+    ...theme.shadows.card
   },
   nativeInputHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12
+    marginBottom: 14
   },
   promptWithIconRow: {
     flexDirection: 'row',
     alignItems: 'center'
   },
   nativeInputPrompt: {
-    fontSize: 16,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   backToCluesBtn: {
-    backgroundColor: '#F1F5F9',
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 8
+    backgroundColor: theme.colors.surfaceTint,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: theme.radius.sm
   },
   backToCluesText: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#475569'
+    fontWeight: '700',
+    color: theme.colors.textSecondary
   },
   nativeTextInputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFBEB',
-    borderWidth: 2.5,
-    borderColor: '#F59E0B',
-    borderRadius: 16,
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1.5,
+    borderColor: theme.colors.borderStrong,
+    borderRadius: theme.radius.md,
     paddingHorizontal: 14,
-    marginBottom: 8
+    marginBottom: 10
   },
   nativeTextInputWrapListening: {
-    backgroundColor: '#F0F9FF',
-    borderColor: '#0EA5E9'
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.info
   },
   nativeTextInput: {
     flex: 1,
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#0F172A',
+    fontSize: 22,
+    fontWeight: '800',
+    color: theme.colors.brand,
     paddingVertical: 14,
     letterSpacing: 1
   },
   clearInputBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#FDE68A',
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+    backgroundColor: theme.colors.surfaceTint,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 6
   },
   clearInputBtnText: {
-    fontSize: 15,
-    fontWeight: '900',
-    color: '#92400E'
+    fontSize: 14,
+    fontWeight: '800',
+    color: theme.colors.textSecondary
   },
   voiceMicBtn: {
     width: 38,
     height: 38,
     borderRadius: 19,
-    backgroundColor: '#FEF3C7',
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    backgroundColor: theme.colors.surfaceTint,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 8
   },
   voiceMicBtnActive: {
-    backgroundColor: '#E0F2FE',
-    borderColor: '#0EA5E9'
+    backgroundColor: theme.colors.infoSoft,
+    borderColor: theme.colors.info
   },
   speechStatusBanner: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#F1F5F9',
-    paddingVertical: 7,
+    backgroundColor: theme.colors.surfaceTint,
+    paddingVertical: 8,
     paddingHorizontal: 12,
-    borderRadius: 10,
-    marginBottom: 8
+    borderRadius: theme.radius.sm,
+    marginBottom: 10
   },
   speechStatusBannerListening: {
-    backgroundColor: '#F0F9FF',
-    borderWidth: 1.5,
-    borderColor: '#7DD3FC'
+    backgroundColor: theme.colors.infoSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.infoBorder
   },
   speechStatusText: {
     fontSize: 12,
-    fontWeight: '800',
-    color: '#475569',
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
     flex: 1
   },
   speechStatusTextListening: {
-    color: '#0369A1'
+    color: theme.colors.infoText
   },
   hearMyLettersRow: {
     alignSelf: 'flex-end',
@@ -1111,39 +1109,35 @@ const styles = StyleSheet.create({
   inputModeActionsRow: {
     flexDirection: 'row',
     gap: 10,
-    marginTop: 4
+    marginTop: 6
   },
   hearInInputModeBtn: {
     flex: 1.15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FFC72C',
+    backgroundColor: theme.colors.cta,
     paddingVertical: 15,
     paddingHorizontal: 12,
-    borderRadius: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: '#D97706'
+    borderRadius: theme.radius.md,
+    ...theme.shadows.cta
   },
   submitNativeBtn: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#10B981',
+    backgroundColor: theme.colors.success,
     paddingVertical: 15,
     paddingHorizontal: 12,
-    borderRadius: 14,
-    borderBottomWidth: 3,
-    borderBottomColor: '#059669'
+    borderRadius: theme.radius.md
   },
   submitNativeBtnDisabled: {
-    backgroundColor: '#CBD5E1',
-    borderBottomColor: '#94A3B8'
+    backgroundColor: theme.colors.borderStrong
   },
   submitNativeBtnText: {
-    fontSize: 18,
-    fontWeight: '900',
-    color: '#FFFFFF'
+    fontSize: 17,
+    fontWeight: '800',
+    color: theme.colors.brandText
   },
   cluePillsRow: {
     flexDirection: 'row',
@@ -1153,34 +1147,35 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 11,
     paddingHorizontal: 8,
-    borderRadius: 12,
-    backgroundColor: '#F8FAFC',
-    borderWidth: 1.5,
-    borderColor: '#CBD5E1',
+    borderRadius: theme.radius.sm,
+    backgroundColor: theme.colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     alignItems: 'center',
     justifyContent: 'center'
   },
   cluePillText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#1E293B',
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: theme.colors.brand,
     textAlign: 'center'
   },
   spellingDisplayCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 18,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     padding: 16,
-    borderWidth: 2,
-    borderColor: '#CBD5E1',
-    marginBottom: 10
+    borderWidth: 1.5,
+    borderColor: theme.colors.border,
+    marginBottom: 12,
+    ...theme.shadows.card
   },
   displayCardCorrect: {
-    borderColor: '#10B981',
-    backgroundColor: '#ECFDF5'
+    borderColor: theme.colors.success,
+    backgroundColor: theme.colors.successSoft
   },
   displayCardWrong: {
-    borderColor: '#EF4444',
-    backgroundColor: '#FEF2F2'
+    borderColor: theme.colors.error,
+    backgroundColor: theme.colors.errorSoft
   },
   displayTopRow: {
     flexDirection: 'row',
@@ -1190,14 +1185,14 @@ const styles = StyleSheet.create({
   },
   displayLabel: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#64748B',
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
     letterSpacing: 0.4
   },
   hearLettersLink: {
     fontSize: 14,
-    fontWeight: '800',
-    color: '#D97706'
+    fontWeight: '700',
+    color: theme.colors.ctaDark
   },
   letterBoxesWrap: {
     flexDirection: 'row',
@@ -1210,26 +1205,26 @@ const styles = StyleSheet.create({
     minWidth: 38,
     height: 44,
     paddingHorizontal: 8,
-    backgroundColor: '#FEF3C7',
-    borderRadius: 10,
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    backgroundColor: theme.colors.ctaSoft,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.cta,
     justifyContent: 'center',
     alignItems: 'center'
   },
   typedTileText: {
     fontSize: 22,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   placeholderText: {
     fontSize: 16,
-    color: '#94A3B8',
+    color: theme.colors.textMuted,
     fontStyle: 'italic'
   },
   clueModalOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(15, 23, 42, 0.72)',
+    backgroundColor: theme.colors.overlay,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20
@@ -1237,11 +1232,12 @@ const styles = StyleSheet.create({
   clueModalCard: {
     width: '100%',
     maxWidth: 440,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
     padding: 22,
-    borderWidth: 3,
-    borderColor: '#FFC72C'
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    ...theme.shadows.card
   },
   clueModalHeader: {
     flexDirection: 'row',
@@ -1250,58 +1246,58 @@ const styles = StyleSheet.create({
     marginBottom: 16
   },
   clueModalTitle: {
-    fontSize: 22,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 20,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   clueModalCloseIcon: {
     width: 34,
     height: 34,
     borderRadius: 17,
-    backgroundColor: '#F1F5F9',
+    backgroundColor: theme.colors.surfaceTint,
     justifyContent: 'center',
     alignItems: 'center'
   },
   clueModalCloseIconText: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#475569'
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.colors.textSecondary
   },
   clueModalContentBox: {
-    backgroundColor: '#FFFBEB',
-    borderRadius: 16,
+    backgroundColor: theme.colors.background,
+    borderRadius: theme.radius.md,
     padding: 18,
-    borderWidth: 1.5,
-    borderColor: '#FDE68A',
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     marginBottom: 18
   },
   clueModalBodyText: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#0F172A',
-    lineHeight: 30
+    fontSize: 18,
+    fontWeight: '600',
+    color: theme.colors.brand,
+    lineHeight: 28
   },
   clueModalItalic: {
     fontStyle: 'italic'
   },
   clueModalHighlight: {
-    fontWeight: '900',
-    color: '#B45309'
+    fontWeight: '800',
+    color: theme.colors.ctaSoftText
   },
   clueModalAudioBtn: {
-    marginTop: 16,
-    backgroundColor: '#FEF3C7',
+    marginTop: 14,
+    backgroundColor: theme.colors.ctaSoft,
     paddingVertical: 11,
     paddingHorizontal: 14,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder,
     alignItems: 'center'
   },
   clueModalAudioBtnText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: '#92400E'
+    fontSize: 14,
+    fontWeight: '700',
+    color: theme.colors.ctaSoftText
   },
   hintTagsRow: {
     flexDirection: 'row',
@@ -1310,113 +1306,118 @@ const styles = StyleSheet.create({
     marginTop: 14
   },
   noteChip: {
-    backgroundColor: '#F3E8FF',
+    backgroundColor: theme.colors.surfaceTint,
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 10
+    borderRadius: theme.radius.sm
   },
   noteChipText: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: '#6D28D9'
+    fontSize: 13.5,
+    fontWeight: '700',
+    color: theme.colors.brand
   },
   clueModalDoneBtn: {
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.brand,
     paddingVertical: 14,
-    borderRadius: 14,
+    borderRadius: theme.radius.md,
     alignItems: 'center'
   },
   clueModalDoneBtnText: {
-    fontSize: 17,
-    fontWeight: '900',
-    color: '#FFC72C'
+    fontSize: 16,
+    fontWeight: '800',
+    color: theme.colors.brandText
   },
   feedbackCard: {
-    borderRadius: 20,
-    padding: 16,
-    borderWidth: 2,
-    marginTop: 4
+    borderRadius: theme.radius.lg,
+    padding: 18,
+    borderWidth: 1.5,
+    marginTop: 4,
+    ...theme.shadows.card
   },
   feedbackCorrect: {
-    backgroundColor: '#ECFDF5',
-    borderColor: '#10B981'
+    backgroundColor: theme.colors.successSoft,
+    borderColor: theme.colors.success
   },
   feedbackWrong: {
-    backgroundColor: '#FFF1F2',
-    borderColor: '#F43F5E'
+    backgroundColor: theme.colors.errorSoft,
+    borderColor: theme.colors.error
   },
   feedbackHeaderRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 10
+    marginBottom: 12
   },
   feedbackTitle: {
     fontSize: 19,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   pointsBadge: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.ctaSoft,
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 999,
+    borderRadius: theme.radius.pill,
     borderWidth: 1,
-    borderColor: '#F59E0B'
+    borderColor: theme.colors.ctaSoftBorder
   },
   pointsBadgeText: {
-    fontSize: 14,
-    fontWeight: '900',
-    color: '#92400E'
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: theme.colors.ctaSoftText
   },
   officialAnswerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 14,
+    backgroundColor: theme.colors.surface,
+    padding: 14,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     marginBottom: 10
   },
   officialWordLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B'
+    fontWeight: '700',
+    color: theme.colors.textSecondary
   },
   officialWordText: {
-    fontSize: 26,
-    fontWeight: '900',
-    color: '#0F172A',
+    fontSize: 25,
+    fontWeight: '800',
+    color: theme.colors.brand,
     letterSpacing: 0.6
   },
   altSpellingNote: {
     fontSize: 13,
-    color: '#0284C7',
+    color: theme.colors.infoText,
     fontWeight: '700',
     marginTop: 2
   },
   hearOfficialBtn: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.ctaSoft,
     paddingHorizontal: 12,
     paddingVertical: 9,
-    borderRadius: 10,
+    borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: '#F59E0B'
+    borderColor: theme.colors.ctaSoftBorder
   },
   hearOfficialBtnText: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#92400E'
+    fontWeight: '700',
+    color: theme.colors.ctaSoftText
   },
   diffContainer: {
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 14,
+    backgroundColor: theme.colors.surface,
+    padding: 14,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     marginBottom: 10
   },
   diffLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B',
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
     marginBottom: 6
   },
   diffRow: {
@@ -1428,96 +1429,100 @@ const styles = StyleSheet.create({
   diffTile: {
     width: 32,
     height: 36,
-    borderRadius: 7,
+    borderRadius: 8,
     justifyContent: 'center',
     alignItems: 'center'
   },
   diffTileMatch: {
-    backgroundColor: '#D1FAE5',
+    backgroundColor: theme.colors.successSoft,
     borderWidth: 1,
-    borderColor: '#10B981'
+    borderColor: theme.colors.success
   },
   diffTileWrong: {
-    backgroundColor: '#FEE2E2',
+    backgroundColor: theme.colors.errorSoft,
     borderWidth: 1,
-    borderColor: '#EF4444'
+    borderColor: theme.colors.error
   },
   diffTileMissing: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.ctaSoft,
     borderWidth: 1,
-    borderColor: '#F59E0B'
+    borderColor: theme.colors.cta
   },
   diffTileText: {
     fontSize: 16,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   savedToReviewNote: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#B91C1C'
+    color: theme.colors.errorText
   },
   postAnswerSentenceBox: {
-    backgroundColor: '#FFFFFF',
-    padding: 12,
-    borderRadius: 14,
+    backgroundColor: theme.colors.surface,
+    padding: 14,
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     marginBottom: 12
   },
   postAnswerSentenceLabel: {
     fontSize: 11,
-    fontWeight: '800',
-    color: '#64748B',
+    fontWeight: '700',
+    color: theme.colors.textSecondary,
     marginBottom: 4
   },
   postAnswerSentenceText: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#1E293B',
+    fontSize: 15.5,
+    fontWeight: '500',
+    color: theme.colors.textPrimary,
     fontStyle: 'italic',
     lineHeight: 23,
     marginBottom: 8
   },
   mwLinkBtn: {
     alignSelf: 'flex-start',
-    backgroundColor: '#F0F9FF',
+    backgroundColor: theme.colors.infoSoft,
     paddingHorizontal: 10,
     paddingVertical: 6,
-    borderRadius: 8,
+    borderRadius: theme.radius.sm,
     borderWidth: 1,
-    borderColor: '#BAE6FD'
+    borderColor: theme.colors.infoBorder
   },
   mwLinkText: {
     fontSize: 13,
-    fontWeight: '800',
-    color: '#0369A1'
+    fontWeight: '700',
+    color: theme.colors.infoText
   },
   badgeUnlockedBanner: {
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.ctaSoft,
     padding: 10,
-    borderRadius: 12,
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.ctaSoftBorder,
     marginBottom: 12,
     alignItems: 'center'
   },
   badgeUnlockedText: {
     fontSize: 14,
-    fontWeight: '900',
-    color: '#92400E'
+    fontWeight: '800',
+    color: theme.colors.ctaSoftText
   },
   nextWordBtn: {
-    backgroundColor: '#0F172A',
+    backgroundColor: theme.colors.cta,
     paddingVertical: 15,
-    borderRadius: 14,
-    alignItems: 'center'
+    borderRadius: theme.radius.md,
+    alignItems: 'center',
+    ...theme.shadows.cta
   },
   nextWordBtnText: {
     fontSize: 17,
-    fontWeight: '900',
-    color: '#FFC72C'
+    fontWeight: '800',
+    color: theme.colors.ctaText
   },
   emptyWrap: {
     flex: 1,
+    backgroundColor: theme.colors.background,
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24
@@ -1525,21 +1530,21 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
+    color: theme.colors.brand,
     marginBottom: 14
   },
   primaryBtn: {
-    backgroundColor: '#FFC72C',
+    backgroundColor: theme.colors.cta,
     paddingVertical: 14,
     paddingHorizontal: 24,
-    borderRadius: 14,
+    borderRadius: theme.radius.md,
     alignItems: 'center',
-    borderBottomWidth: 3,
-    borderBottomColor: '#D97706'
+    ...theme.shadows.cta
   },
   primaryBtnText: {
     fontSize: 16,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontWeight: '800',
+    color: theme.colors.ctaText
   },
   summaryContent: {
     padding: 18,
@@ -1548,26 +1553,27 @@ const styles = StyleSheet.create({
     alignSelf: 'center'
   },
   summaryCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 24,
-    padding: 22,
-    borderWidth: 3,
-    borderColor: '#FFC72C',
-    alignItems: 'center'
+    backgroundColor: theme.colors.surface,
+    borderRadius: theme.radius.lg,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    alignItems: 'center',
+    ...theme.shadows.card
   },
   summaryEmoji: {
-    fontSize: 52,
+    fontSize: 50,
     marginBottom: 8
   },
   summaryTitle: {
-    fontSize: 24,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontSize: 22,
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   summarySubtitle: {
     fontSize: 14,
-    color: '#64748B',
-    fontWeight: '700',
+    color: theme.colors.textSecondary,
+    fontWeight: '600',
     marginBottom: 18
   },
   summaryStatsRow: {
@@ -1578,62 +1584,64 @@ const styles = StyleSheet.create({
   },
   summaryStatBox: {
     flex: 1,
-    backgroundColor: '#FFFBEB',
+    backgroundColor: theme.colors.background,
     padding: 14,
-    borderRadius: 16,
-    borderWidth: 1.5,
-    borderColor: '#F59E0B',
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     alignItems: 'center'
   },
   summaryStatValue: {
     fontSize: 22,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   summaryStatLabel: {
     fontSize: 12,
     fontWeight: '700',
-    color: '#92400E',
+    color: theme.colors.textSecondary,
     marginTop: 2
   },
   missedSection: {
     width: '100%',
-    backgroundColor: '#FEF2F2',
-    borderRadius: 16,
+    backgroundColor: theme.colors.errorSoft,
+    borderRadius: theme.radius.md,
     padding: 14,
-    borderWidth: 1.5,
-    borderColor: '#FCA5A5',
+    borderWidth: 1,
+    borderColor: theme.colors.errorBorder,
     marginBottom: 18
   },
   missedSectionTitle: {
     fontSize: 14,
-    fontWeight: '900',
-    color: '#991B1B',
+    fontWeight: '800',
+    color: theme.colors.errorText,
     marginBottom: 10
   },
   missedItemRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    padding: 10,
-    borderRadius: 10,
+    backgroundColor: theme.colors.surface,
+    padding: 12,
+    borderRadius: theme.radius.sm,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     marginBottom: 8
   },
   missedItemWord: {
     fontSize: 16,
-    fontWeight: '900',
-    color: '#0F172A'
+    fontWeight: '800',
+    color: theme.colors.brand
   },
   missedItemDef: {
     fontSize: 13,
-    color: '#475569',
+    color: theme.colors.textSecondary,
     marginTop: 2
   },
   miniAudioBtn: {
     width: 36,
     height: 36,
     borderRadius: 18,
-    backgroundColor: '#FEF3C7',
+    backgroundColor: theme.colors.ctaSoft,
     justifyContent: 'center',
     alignItems: 'center',
     marginLeft: 8
@@ -1642,30 +1650,30 @@ const styles = StyleSheet.create({
     fontSize: 16
   },
   retryMissedBtn: {
-    backgroundColor: '#EF4444',
+    backgroundColor: theme.colors.error,
     paddingVertical: 13,
-    borderRadius: 12,
+    borderRadius: theme.radius.sm,
     alignItems: 'center',
     marginTop: 6
   },
   retryMissedBtnText: {
-    color: '#FFFFFF',
+    color: theme.colors.brandText,
     fontSize: 14,
-    fontWeight: '900'
+    fontWeight: '800'
   },
   perfectBox: {
-    backgroundColor: '#ECFDF5',
+    backgroundColor: theme.colors.successSoft,
     padding: 14,
-    borderRadius: 14,
-    borderWidth: 1.5,
-    borderColor: '#10B981',
+    borderRadius: theme.radius.md,
+    borderWidth: 1,
+    borderColor: theme.colors.successBorder,
     marginBottom: 18,
     width: '100%'
   },
   perfectText: {
     fontSize: 14,
-    fontWeight: '800',
-    color: '#065F46',
+    fontWeight: '700',
+    color: theme.colors.successText,
     textAlign: 'center'
   }
 });
