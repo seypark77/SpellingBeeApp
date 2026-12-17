@@ -56,6 +56,16 @@ export const SHOP_CATALOG: ShopCatalogItem[] = [
     description: 'Casts spelling magic to conquer tricky roots and silent letters.',
   },
   {
+    id: 'char_wizard_girl',
+    name: 'Little Witch',
+    category: 'characters',
+    price: 350,
+    rarity: 'Rare',
+    imageSource: require('../assets/character/char_wizard_girl.png'),
+    fallbackEmoji: '🧙‍♀️',
+    description: 'A magical girl with braided ginger hair who casts spells on tricky words!',
+  },
+  {
     id: 'char_detective',
     name: 'Word Detective',
     category: 'characters',
