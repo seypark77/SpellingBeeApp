@@ -9,7 +9,7 @@ import {
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AdBanner, configureAdMob } from './src/components/AdBanner';
-import { CharacterAvatar } from './src/components/CharacterAvatar';
+import { AvatarDisplay } from './src/components/AvatarDisplay';
 import { ProfileModal } from './src/components/ProfileModal';
 import { theme } from './src/theme/theme';
 import {
@@ -272,10 +272,9 @@ export default function App() {
             activeOpacity={0.8}
           >
             <View style={styles.beeLogoBadge}>
-              <CharacterAvatar
+              <AvatarDisplay
                 customization={activeProfile.customization}
                 size={32}
-                showBackdrop={false}
               />
             </View>
             <Text style={styles.switchProfileName} numberOfLines={1}>
@@ -305,6 +304,7 @@ export default function App() {
             isReviewMode={activeQuiz.isReviewMode}
             currentStreak={activeProfile.currentStreak}
             honeyPoints={activeProfile.honeyPoints}
+            customization={activeProfile.customization}
             onRecordAttempt={handleRecordAttempt}
             onExit={() => setActiveQuiz(null)}
             onRetryMissedWords={(missed) =>
@@ -388,10 +388,9 @@ export default function App() {
             accessibilityLabel="Switch Speller Profile"
           >
             <View style={styles.tabProfileAvatarCircle}>
-              <CharacterAvatar
+              <AvatarDisplay
                 customization={activeProfile.customization}
                 size={34}
-                showBackdrop={false}
               />
             </View>
           </TouchableOpacity>

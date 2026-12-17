@@ -13,6 +13,7 @@ import {
   View
 } from 'react-native';
 import { AdBanner } from '../components/AdBanner';
+import { AvatarDisplay } from '../components/AvatarDisplay';
 import { ConfettiBurst } from '../components/ConfettiBurst';
 import { theme } from '../theme/theme';
 import {
@@ -34,7 +35,7 @@ import {
   startSpeechRecognition,
   stopSpeechRecognition
 } from '../utils/webSpeechRecognition';
-import { WordEntry } from '../types/spelling';
+import { CharacterCustomization, WordEntry } from '../types/spelling';
 
 interface PracticeScreenProps {
   sessionTitle: string;
@@ -42,6 +43,7 @@ interface PracticeScreenProps {
   isReviewMode: boolean;
   currentStreak: number;
   honeyPoints: number;
+  customization?: CharacterCustomization;
   onRecordAttempt: (params: {
     wordId: number;
     isCorrect: boolean;
@@ -64,6 +66,7 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
   isReviewMode,
   currentStreak,
   honeyPoints,
+  customization,
   onRecordAttempt,
   onExit,
   onRetryMissedWords
@@ -250,6 +253,9 @@ export const PracticeScreen: React.FC<PracticeScreenProps> = ({
     return (
       <ScrollView style={styles.container} contentContainerStyle={styles.summaryContent}>
         <View style={styles.summaryCard}>
+          <View style={{ marginBottom: 12 }}>
+            <AvatarDisplay customization={customization} size={88} />
+          </View>
           <Text style={styles.summaryEmoji}>
             {accuracy >= 90 ? '🏆' : accuracy >= 70 ? '🐝' : '🍯'}
           </Text>

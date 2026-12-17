@@ -1,0 +1,227 @@
+import { ImageSourcePropType } from 'react-native';
+
+export type ShopCatalogCategory = 'characters' | 'backgrounds' | 'frames';
+export type ItemRarity = 'Common' | 'Rare' | 'Epic' | 'Legendary';
+
+export interface ShopCatalogItem {
+  id: string;
+  name: string;
+  category: ShopCatalogCategory;
+  price: number;
+  rarity: ItemRarity;
+  /**
+   * Drop a 512x512 PNG into assets/shop/ and point `require('../../assets/shop/...')` here.
+   * When undefined, AvatarDisplay renders a clean placeholder style using fallbackEmoji / colors.
+   */
+  imageSource?: ImageSourcePropType;
+  description: string;
+  isDefault?: boolean;
+  // Visual fallback properties when PNG is not yet supplied
+  fallbackEmoji?: string;
+  bgColor?: string;
+  bgAccentColor?: string;
+  frameColor?: string;
+  frameBadge?: string;
+}
+
+export const SHOP_CATALOG_TABS: { key: ShopCatalogCategory; label: string }[] = [
+  { key: 'characters', label: 'Characters' },
+  { key: 'backgrounds', label: 'Backgrounds' },
+  { key: 'frames', label: 'Frames' },
+];
+
+export const SHOP_CATALOG: ShopCatalogItem[] = [
+  // ========================
+  // 1. CHARACTERS
+  // ========================
+  {
+    id: 'char_student',
+    name: 'Bee Student',
+    category: 'characters',
+    price: 0,
+    rarity: 'Common',
+    imageSource: require('../assets/character/base_bee.png'),
+    fallbackEmoji: '🐝',
+    description: 'The cheerful BeeReady student ready to master every spelling list!',
+    isDefault: true,
+  },
+  {
+    id: 'char_wizard',
+    name: 'Word Wizard',
+    category: 'characters',
+    price: 300,
+    rarity: 'Rare',
+    imageSource: require('../assets/character/char_wizard_girl.png'),
+    fallbackEmoji: '🧙‍♀️',
+    description: 'Casts spelling magic to conquer tricky roots and silent letters.',
+  },
+  {
+    id: 'char_detective',
+    name: 'Detective',
+    category: 'characters',
+    price: 450,
+    rarity: 'Rare',
+    imageSource: require('../assets/character/char_detective_boy.png'),
+    fallbackEmoji: '🕵️',
+    description: 'Investigates word origins and clues with sharp focus.',
+  },
+  {
+    id: 'char_astronaut',
+    name: 'Astronaut',
+    category: 'characters',
+    price: 700,
+    rarity: 'Epic',
+    // Replace with: require('../../assets/shop/char_astronaut.png') when 512x512 PNG is ready
+    imageSource: undefined,
+    fallbackEmoji: '👩‍🚀',
+    description: 'Explores the outer galaxy of advanced Spelling Bee vocabulary!',
+  },
+  {
+    id: 'char_king_bee',
+    name: 'King Bee',
+    category: 'characters',
+    price: 1200,
+    rarity: 'Legendary',
+    imageSource: require('../assets/character/master_bee_stage.png'),
+    fallbackEmoji: '👑',
+    description: 'The ultimate Grand Champion crowned in royal honey gold.',
+  },
+
+  // ========================
+  // 2. BACKGROUNDS
+  // ========================
+  {
+    id: 'bg_peach_cream',
+    name: 'Soft Peach',
+    category: 'backgrounds',
+    price: 0,
+    rarity: 'Common',
+    imageSource: undefined,
+    bgColor: '#FFF7ED',
+    bgAccentColor: '#FFEDD5',
+    fallbackEmoji: '🍑',
+    description: 'Warm, eye-friendly peach cream studio backdrop.',
+    isDefault: true,
+  },
+  {
+    id: 'bg_sky_breeze',
+    name: 'Sky Breeze',
+    category: 'backgrounds',
+    price: 150,
+    rarity: 'Common',
+    imageSource: undefined,
+    bgColor: '#F0F9FF',
+    bgAccentColor: '#BAE6FD',
+    fallbackEmoji: '☁️',
+    description: 'Crisp blue sky backdrop for calm, clear thinking.',
+  },
+  {
+    id: 'bg_mint_meadow',
+    name: 'Mint Meadow',
+    category: 'backgrounds',
+    price: 250,
+    rarity: 'Rare',
+    imageSource: undefined,
+    bgColor: '#ECFDF5',
+    bgAccentColor: '#A7F3D0',
+    fallbackEmoji: '🌿',
+    description: 'Fresh mint garden meadow where honeybees gather nectar.',
+  },
+  {
+    id: 'bg_lavender_dream',
+    name: 'Lavender',
+    category: 'backgrounds',
+    price: 400,
+    rarity: 'Epic',
+    imageSource: undefined,
+    bgColor: '#F5F3FF',
+    bgAccentColor: '#DDD6FE',
+    fallbackEmoji: '🔮',
+    description: 'Dreamy soft lavender aura for creative word wizards.',
+  },
+  {
+    id: 'bg_starry_night',
+    name: 'Starry Night',
+    category: 'backgrounds',
+    price: 650,
+    rarity: 'Legendary',
+    imageSource: undefined,
+    bgColor: '#1E293B',
+    bgAccentColor: '#334155',
+    fallbackEmoji: '🌌',
+    description: 'Deep twilight sky sparkling with distant stars.',
+  },
+
+  // ========================
+  // 3. FRAMES
+  // ========================
+  {
+    id: 'frame_none',
+    name: 'Classic',
+    category: 'frames',
+    price: 0,
+    rarity: 'Common',
+    imageSource: undefined,
+    frameColor: '#FDE6CD',
+    fallbackEmoji: '▫️',
+    description: 'Clean minimal border with a soft peach edge.',
+    isDefault: true,
+  },
+  {
+    id: 'frame_honey_gold',
+    name: 'Honey Gold',
+    category: 'frames',
+    price: 200,
+    rarity: 'Common',
+    imageSource: undefined,
+    frameColor: '#F59E0B',
+    frameBadge: '🍯',
+    fallbackEmoji: '🟨',
+    description: 'Warm amber border gleaming with golden honey.',
+  },
+  {
+    id: 'frame_emerald',
+    name: 'Emerald',
+    category: 'frames',
+    price: 350,
+    rarity: 'Rare',
+    imageSource: undefined,
+    frameColor: '#10B981',
+    frameBadge: '🍀',
+    fallbackEmoji: '🟩',
+    description: 'Crisp emerald frame celebrating steady mastery.',
+  },
+  {
+    id: 'frame_royal_violet',
+    name: 'Royal Ribbon',
+    category: 'frames',
+    price: 500,
+    rarity: 'Epic',
+    imageSource: undefined,
+    frameColor: '#8B5CF6',
+    frameBadge: '✨',
+    fallbackEmoji: '🟪',
+    description: 'Vibrant violet frame with a shimmering star crest.',
+  },
+  {
+    id: 'frame_champion',
+    name: 'Champion',
+    category: 'frames',
+    price: 900,
+    rarity: 'Legendary',
+    imageSource: undefined,
+    frameColor: '#D97706',
+    frameBadge: '👑',
+    fallbackEmoji: '🏆',
+    description: 'Prestigious Spelling Bee Champion gold trophy frame!',
+  },
+];
+
+export function getCatalogItemById(id?: string): ShopCatalogItem | undefined {
+  if (!id) return undefined;
+  return SHOP_CATALOG.find((item) => item.id === id);
+}
+
+export function getCatalogByCategory(category: ShopCatalogCategory): ShopCatalogItem[] {
+  return SHOP_CATALOG.filter((item) => item.category === category);
+}

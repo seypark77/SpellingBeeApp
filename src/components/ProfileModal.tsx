@@ -8,7 +8,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { CharacterAvatar } from './CharacterAvatar';
+import { AvatarDisplay } from './AvatarDisplay';
 import { theme } from '../theme/theme';
 import { SpellerProfile } from '../types/spelling';
 import { AVATAR_OPTIONS, getBeeRank } from '../utils/spellingUtils';
@@ -78,10 +78,9 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                       }}
                     >
                       <View style={styles.avatarCircle}>
-                        <CharacterAvatar
+                        <AvatarDisplay
                           customization={prof.customization}
-                          size={42}
-                          showBackdrop={false}
+                          size={44}
                         />
                       </View>
                       <View style={styles.profileInfo}>

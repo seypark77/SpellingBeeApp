@@ -12,25 +12,21 @@ import {
   View,
 } from 'react-native';
 import {
-  CharacterCustomization,
-  ShopCategory,
-  ShopItem,
-  SpellerProfile,
-} from '../types/spelling';
-import { SHOP_ITEM_THUMBNAILS } from '../utils/characterAssets';
+  SHOP_CATALOG_TABS,
+  ShopCatalogCategory,
+  ShopCatalogItem,
+  getCatalogByCategory,
+} from '../data/shopCatalog';
+import { theme } from '../theme/theme';
+import { CharacterCustomization, SpellerProfile } from '../types/spelling';
 import {
-  DEFAULT_CUSTOMIZATION,
-  MASTER_PREVIEW_CUSTOMIZATION,
-  SHOP_CATEGORIES,
-  SHOP_ITEMS,
   getOwnedItems,
   getSpendableHoney,
   normalizeCustomization,
 } from '../utils/characterShopData';
 import { playCorrectSound, triggerHaptic } from '../utils/speechUtils';
 import { AdBanner } from './AdBanner';
-import { CharacterAvatar } from './CharacterAvatar';
-import { theme } from '../theme/theme';
+import { AvatarDisplay } from './AvatarDisplay';
 
 interface CharacterWardrobeModalProps {
   visible: boolean;
@@ -43,50 +39,12 @@ interface CharacterWardrobeModalProps {
   }) => Promise<void>;
 }
 
-function applyItemToCustomization(
-  base: CharacterCustomization,
-  item: ShopItem
-): CharacterCustomization {
-  const next = { ...base };
-  switch (item.category) {
-    case 'character':
-      next.baseCharacter = item.slotValue as CharacterCustomization['baseCharacter'];
-      break;
-    case 'hat':
-      next.hat = item.slotValue as CharacterCustomization['hat'];
-      break;
-    case 'eyewear':
-      next.eyewear = item.slotValue as CharacterCustomization['eyewear'];
-      break;
-    case 'outfit':
-      next.outfit = item.slotValue as CharacterCustomization['outfit'];
-      break;
-    case 'prop':
-      next.prop = item.slotValue as CharacterCustomization['prop'];
-      break;
-    case 'bgAura':
-      next.bgAura = item.slotValue as CharacterCustomization['bgAura'];
-      break;
-  }
-  return next;
-}
-
-function isItemEquipped(cfg: CharacterCustomization, item: ShopItem): boolean {
-  switch (item.category) {
-    case 'character':
-      return cfg.baseCharacter === item.slotValue;
-    case 'hat':
-      return cfg.hat === item.slotValue;
-    case 'eyewear':
-      return cfg.eyewear === item.slotValue;
-    case 'outfit':
-      return cfg.outfit === item.slotValue;
-    case 'prop':
-      return cfg.prop === item.slotValue;
-    case 'bgAura':
-      return cfg.bgAura === item.slotValue;
-  }
-}
+const RARITY_COLORS: Record<string, { bg: string; text: string }> = {
+  Common: { bg: '#F5F5F4', text: '#78716C' },
+  Rare: { bg: '#E0F2FE', text: '#0369A1' },
+  Epic: { bg: '#F3E8FF', text: '#7E22CE' },
+  Legendary: { bg: '#FEF3C7', text: '#B45309' },
+};
 
 export const CharacterWardrobeModal: React.FC<CharacterWardrobeModalProps> = ({
   visible,
@@ -94,400 +52,337 @@ export const CharacterWardrobeModal: React.FC<CharacterWardrobeModalProps> = ({
   onClose,
   onSaveCustomization,
 }) => {
-  const [activeCategory, setActiveCategory] = useState<ShopCategory>('hat');
-  const [masterPreviewOn, setMasterPreviewOn] = useState(false);
-  const [previewItem, setPreviewItem] = useState<ShopItem | null>(null);
-  const [statusNotice, setStatusNotice] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-
-  const equippedCustomization = useMemo(
-    () => normalizeCustomization(profile.customization || DEFAULT_CUSTOMIZATION),
-    [profile.customization]
-  );
+  const [activeCategory, setActiveCategory] = useState<ShopCatalogCategory>('characters');
+  const [selectedItem, setSelectedItem] = useState<ShopCatalogItem | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const ownedItems = useMemo(() => getOwnedItems(profile), [profile]);
+  const equippedCustomization = useMemo(
+    () => normalizeCustomization(profile.customization),
+    [profile.customization]
+  );
   const spendableHoney = getSpendableHoney(profile);
 
-  const displayCustomization = useMemo(() => {
-    if (masterPreviewOn) {
-      return MASTER_PREVIEW_CUSTOMIZATION;
-    }
-    if (previewItem) {
-      return applyItemToCustomization(equippedCustomization, previewItem);
-    }
-    return equippedCustomization;
-  }, [masterPreviewOn, previewItem, equippedCustomization]);
-
   const categoryItems = useMemo(
-    () => SHOP_ITEMS.filter((item) => item.category === activeCategory),
+    () => getCatalogByCategory(activeCategory),
     [activeCategory]
   );
 
-  const handlePreview = (item: ShopItem) => {
-    setMasterPreviewOn(false);
-    triggerHaptic('light');
-    if (previewItem?.id === item.id) {
-      setPreviewItem(null);
-      setStatusNotice(null);
-      return;
-    }
-    setPreviewItem(item);
-    const canAfford = spendableHoney >= item.price;
-    if (canAfford) {
-      setStatusNotice(`👀 Previewing "${item.nameEn}"! Tap "Unlock" to purchase.`);
-    } else {
-      const diff = item.price - spendableHoney;
-      setStatusNotice(`👀 Previewing "${item.nameEn}"! Need ${diff} more 🍯 to unlock.`);
-    }
+  // Merge currently equipped layers with any active Try-on preview item
+  const previewCustomization = useMemo<CharacterCustomization>(() => {
+    if (!selectedItem) return equippedCustomization;
+    return {
+      characterId:
+        selectedItem.category === 'characters'
+          ? selectedItem.id
+          : equippedCustomization.characterId,
+      backgroundId:
+        selectedItem.category === 'backgrounds'
+          ? selectedItem.id
+          : equippedCustomization.backgroundId,
+      frameId:
+        selectedItem.category === 'frames'
+          ? selectedItem.id
+          : equippedCustomization.frameId,
+    };
+  }, [equippedCustomization, selectedItem]);
+
+  const isEquipped = (item: ShopCatalogItem): boolean => {
+    if (item.category === 'characters') return equippedCustomization.characterId === item.id;
+    if (item.category === 'backgrounds') return equippedCustomization.backgroundId === item.id;
+    return equippedCustomization.frameId === item.id;
   };
 
-  const handleEquip = async (item: ShopItem) => {
-    if (busy) return;
-    setMasterPreviewOn(false);
-    setPreviewItem(null);
-    setStatusNotice(`Equipped "${item.nameEn}"!`);
-    setBusy(true);
+  const isOwned = (item: ShopCatalogItem): boolean => {
+    return Boolean(item.isDefault || item.price === 0 || ownedItems.includes(item.id));
+  };
+
+  const activeShowcaseItem = useMemo(() => {
+    if (selectedItem) return selectedItem;
+    const equippedId =
+      activeCategory === 'characters'
+        ? equippedCustomization.characterId
+        : activeCategory === 'backgrounds'
+        ? equippedCustomization.backgroundId
+        : equippedCustomization.frameId;
+    return categoryItems.find((i) => i.id === equippedId) || categoryItems[0];
+  }, [selectedItem, activeCategory, equippedCustomization, categoryItems]);
+
+  const handleEquip = async (item: ShopCatalogItem) => {
+    if (saving || isEquipped(item)) return;
+    setSaving(true);
     try {
-      triggerHaptic('light');
-      const nextCustom = applyItemToCustomization(equippedCustomization, item);
+      const nextCust: CharacterCustomization = {
+        ...equippedCustomization,
+        ...(item.category === 'characters' ? { characterId: item.id } : {}),
+        ...(item.category === 'backgrounds' ? { backgroundId: item.id } : {}),
+        ...(item.category === 'frames' ? { frameId: item.id } : {}),
+      };
+
       await onSaveCustomization({
         spentHoney: profile.spentHoney || 0,
         ownedItems,
-        customization: nextCustom,
+        customization: nextCust,
       });
+      triggerHaptic('light');
+      setSelectedItem(item);
     } finally {
-      setBusy(false);
+      setSaving(false);
     }
   };
 
-  const executePurchase = async (item: ShopItem) => {
-    setMasterPreviewOn(false);
-    setPreviewItem(null);
-    setBusy(true);
-    try {
-      await triggerHaptic('success');
-      await playCorrectSound();
-      const nextOwned = Array.from(new Set([...ownedItems, item.id]));
-      const nextSpent = (profile.spentHoney || 0) + item.price;
-      const nextCustom = applyItemToCustomization(equippedCustomization, item);
-      await onSaveCustomization({
-        spentHoney: nextSpent,
-        ownedItems: nextOwned,
-        customization: nextCustom,
-      });
-      setStatusNotice(`🎉 Unlocked & equipped "${item.nameEn}"!`);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleUnlock = (item: ShopItem) => {
-    if (busy) return;
-    const canAfford = spendableHoney >= item.price;
-    if (!canAfford) {
-      triggerHaptic('error');
-      setMasterPreviewOn(false);
-      setPreviewItem(item);
-      const diff = item.price - spendableHoney;
-      setStatusNotice(`You need ${diff} more 🍯 to unlock "${item.nameEn}".`);
+  const handleBuy = async (item: ShopCatalogItem) => {
+    if (saving) return;
+    if (spendableHoney < item.price) {
+      const msg = `Need ${item.price - spendableHoney} more 🍯 Honey! Practice words to earn more.`;
+      if (Platform.OS === 'web') {
+        window.alert(msg);
+      } else {
+        Alert.alert('Not Enough Honey', msg);
+      }
       return;
     }
 
-    const confirmMsg = `Spend ${item.price} 🍯 to unlock "${item.nameEn}"?`;
-    if (Platform.OS === 'web') {
-      if (typeof window !== 'undefined' && window.confirm(confirmMsg)) {
-        executePurchase(item);
-      }
-    } else {
-      Alert.alert(
-        'Unlock Item',
-        confirmMsg,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          {
-            text: `Unlock (${item.price} 🍯)`,
-            style: 'default',
-            onPress: () => executePurchase(item),
-          },
-        ]
-      );
+    setSaving(true);
+    try {
+      const nextOwned = Array.from(new Set([...ownedItems, item.id]));
+      const nextSpent = (profile.spentHoney || 0) + item.price;
+      const nextCust: CharacterCustomization = {
+        ...equippedCustomization,
+        ...(item.category === 'characters' ? { characterId: item.id } : {}),
+        ...(item.category === 'backgrounds' ? { backgroundId: item.id } : {}),
+        ...(item.category === 'frames' ? { frameId: item.id } : {}),
+      };
+
+      await onSaveCustomization({
+        spentHoney: nextSpent,
+        ownedItems: nextOwned,
+        customization: nextCust,
+      });
+
+      triggerHaptic('success');
+      playCorrectSound();
+      setSelectedItem(item);
+    } finally {
+      setSaving(false);
     }
   };
 
-  const handleClose = () => {
-    setMasterPreviewOn(false);
-    setPreviewItem(null);
-    setStatusNotice(null);
-    onClose();
+  const renderCardPreview = (item: ShopCatalogItem) => {
+    if (item.category === 'characters') {
+      return item.imageSource ? (
+        <Image source={item.imageSource} style={styles.gridCharThumb} resizeMode="contain" />
+      ) : (
+        <Text style={styles.gridFallbackEmoji}>{item.fallbackEmoji || '🐝'}</Text>
+      );
+    }
+    if (item.category === 'backgrounds') {
+      return (
+        <View
+          style={[
+            styles.gridBgSwatch,
+            { backgroundColor: item.bgColor || '#FFF7ED', borderColor: item.bgAccentColor || '#FFEDD5' },
+          ]}
+        >
+          <Text style={styles.gridBgEmoji}>{item.fallbackEmoji || '🎨'}</Text>
+        </View>
+      );
+    }
+    return (
+      <View
+        style={[
+          styles.gridFrameSwatch,
+          { borderColor: item.frameColor || '#FDE6CD' },
+        ]}
+      >
+        <Text style={styles.gridFrameEmoji}>{item.frameBadge || item.fallbackEmoji || '🖼️'}</Text>
+      </View>
+    );
   };
 
+  const showcaseOwned = activeShowcaseItem ? isOwned(activeShowcaseItem) : true;
+  const showcaseEquipped = activeShowcaseItem ? isEquipped(activeShowcaseItem) : true;
+  const canAffordShowcase = activeShowcaseItem ? spendableHoney >= activeShowcaseItem.price : true;
+
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={handleClose}>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
       <SafeAreaView style={styles.safeArea}>
-        {/* Top Modal Header */}
-        <View style={styles.header}>
-          <View style={styles.headerLeft}>
-            <Text style={styles.headerTitle}>✨ Bee Wardrobe & Shop</Text>
-            <Text style={styles.headerSub}>
-              Rank XP: {profile.honeyPoints} 🍯 • Shopping never lowers your Rank!
-            </Text>
-          </View>
-          <View style={styles.headerRight}>
-            <View style={styles.honeyPill}>
-              <Text style={styles.honeyPillIcon}>🍯</Text>
-              <Text style={styles.honeyPillText}>{spendableHoney}</Text>
-            </View>
-            <TouchableOpacity style={styles.closeBtn} onPress={handleClose} activeOpacity={0.8}>
+        {/* TOP FIXED STAGE (~42% height) */}
+        <View style={styles.topStageSection}>
+          {/* Header Row with Title, Honey Pill, and Close */}
+          <View style={styles.headerRow}>
+            <TouchableOpacity
+              style={styles.closeBtn}
+              onPress={onClose}
+              accessibilityLabel="Close shop"
+            >
               <Text style={styles.closeBtnText}>✕</Text>
             </TouchableOpacity>
+
+            <Text style={styles.headerTitle}>Character Shop</Text>
+
+            <View style={styles.honeyPill}>
+              <Text style={styles.honeyPillText}>🍯 {spendableHoney}</Text>
+            </View>
           </View>
-        </View>
 
-        {/* Live Character Stage */}
-        <View style={styles.stageCard}>
-          <CharacterAvatar customization={displayCustomization} size={172} showBackdrop={true} />
+          {/* Center 3-Layer AvatarDisplay (size: 160) */}
+          <View style={styles.avatarStageWrap}>
+            <AvatarDisplay
+              characterId={previewCustomization.characterId}
+              backgroundId={previewCustomization.backgroundId}
+              frameId={previewCustomization.frameId}
+              size={156}
+            />
+          </View>
 
-          <View style={styles.stageControlsRow}>
-            {previewItem && !ownedItems.includes(previewItem.id) ? (
-              <>
-                <TouchableOpacity
-                  style={[
-                    styles.stageUnlockBtn,
-                    spendableHoney < previewItem.price && styles.stageUnlockBtnDisabled,
-                  ]}
-                  onPress={() => handleUnlock(previewItem)}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.stageUnlockBtnText}>
-                    {spendableHoney >= previewItem.price
-                      ? `🍯 Unlock (${previewItem.price} 🍯)`
-                      : `🔒 Need ${previewItem.price - spendableHoney} more 🍯`}
+          {/* Dynamic Preview Info & Action Bar */}
+          {activeShowcaseItem && (
+            <View style={styles.previewActionBar}>
+              <View style={styles.previewInfoCol}>
+                <View style={styles.previewNameRow}>
+                  <Text style={styles.previewItemName} numberOfLines={1}>
+                    {activeShowcaseItem.name}
                   </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  style={styles.resetPreviewBtn}
-                  onPress={() => {
-                    setPreviewItem(null);
-                    setStatusNotice(null);
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Text style={styles.resetPreviewText}>Reset</Text>
-                </TouchableOpacity>
-              </>
-            ) : (
-              <>
-                <TouchableOpacity
-                  style={[
-                    styles.masterPreviewBtn,
-                    masterPreviewOn && styles.masterPreviewBtnActive,
-                  ]}
-                  onPress={() => {
-                    triggerHaptic('light');
-                    setPreviewItem(null);
-                    setMasterPreviewOn((prev) => {
-                      const next = !prev;
-                      setStatusNotice(
-                        next ? '👑 Previewing Master Bee set!' : null
-                      );
-                      return next;
-                    });
-                  }}
-                  activeOpacity={0.85}
-                >
-                  <Text
+                  <View
                     style={[
-                      styles.masterPreviewBtnText,
-                      masterPreviewOn && styles.masterPreviewBtnTextActive,
+                      styles.rarityPill,
+                      {
+                        backgroundColor:
+                          RARITY_COLORS[activeShowcaseItem.rarity]?.bg || '#F5F5F4',
+                      },
                     ]}
                   >
-                    {masterPreviewOn ? '↩ Back to My Bee' : '👑 Preview Master Bee'}
+                    <Text
+                      style={[
+                        styles.rarityText,
+                        {
+                          color:
+                            RARITY_COLORS[activeShowcaseItem.rarity]?.text || '#78716C',
+                        },
+                      ]}
+                    >
+                      {activeShowcaseItem.rarity}
+                    </Text>
+                  </View>
+                </View>
+                <Text style={styles.previewItemDesc} numberOfLines={1}>
+                  {activeShowcaseItem.description}
+                </Text>
+              </View>
+
+              {showcaseEquipped ? (
+                <View style={styles.ctaEquippedBtn}>
+                  <Text style={styles.ctaEquippedText}>Equipped ✓</Text>
+                </View>
+              ) : showcaseOwned ? (
+                <TouchableOpacity
+                  style={styles.ctaEquipBtn}
+                  onPress={() => handleEquip(activeShowcaseItem)}
+                  disabled={saving}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.ctaEquipText}>Equip</Text>
+                </TouchableOpacity>
+              ) : (
+                <TouchableOpacity
+                  style={[
+                    styles.ctaBuyBtn,
+                    !canAffordShowcase && styles.ctaBuyBtnDisabled,
+                  ]}
+                  onPress={() => handleBuy(activeShowcaseItem)}
+                  disabled={saving}
+                  activeOpacity={0.85}
+                >
+                  <Text style={styles.ctaBuyText}>
+                    Buy ({activeShowcaseItem.price} 🍯)
                   </Text>
                 </TouchableOpacity>
-
-                {masterPreviewOn && (
-                  <TouchableOpacity
-                    style={styles.resetPreviewBtn}
-                    onPress={() => {
-                      setMasterPreviewOn(false);
-                      setPreviewItem(null);
-                      setStatusNotice(null);
-                    }}
-                    activeOpacity={0.85}
-                  >
-                    <Text style={styles.resetPreviewText}>Reset Preview</Text>
-                  </TouchableOpacity>
-                )}
-              </>
-            )}
-          </View>
-
-          {statusNotice && (
-            <View style={styles.noticePill}>
-              <Text style={styles.noticePillText}>{statusNotice}</Text>
+              )}
             </View>
           )}
         </View>
 
-        {/* Category Tabs */}
-        <View style={styles.tabsWrap}>
-          <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.tabsScroll}
-          >
-            {SHOP_CATEGORIES.map((cat) => {
-              const active = activeCategory === cat.key;
+        {/* BOTTOM SCROLLABLE AREA (~58% height) */}
+        <View style={styles.bottomCatalogSection}>
+          {/* 3 Pill Tabs: Characters, Backgrounds, Frames */}
+          <View style={styles.pillTabsRow}>
+            {SHOP_CATALOG_TABS.map((tab) => {
+              const active = tab.key === activeCategory;
               return (
                 <TouchableOpacity
-                  key={cat.key}
-                  style={[styles.catTab, active && styles.catTabActive]}
-                  onPress={() => setActiveCategory(cat.key)}
-                  activeOpacity={0.8}
-                >
-                  <Text style={styles.catTabIcon}>{cat.icon}</Text>
-                  <Text style={[styles.catTabLabel, active && styles.catTabLabelActive]}>
-                    {cat.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-        </View>
-
-        {/* Shop Item Grid */}
-        <ScrollView style={styles.gridScroll} contentContainerStyle={styles.gridContent}>
-          <View style={styles.gridRow}>
-            {categoryItems.map((item) => {
-              const isOwned =
-                item.isDefault || item.price === 0 || ownedItems.includes(item.id);
-              const equipped = isItemEquipped(equippedCustomization, item);
-              const isPreviewing = previewItem?.id === item.id;
-              const canAfford = spendableHoney >= item.price;
-
-              return (
-                <TouchableOpacity
-                  key={item.id}
-                  style={[
-                    styles.itemCard,
-                    equipped && styles.itemCardEquipped,
-                    isPreviewing && !equipped && styles.itemCardPreviewing,
-                  ]}
+                  key={tab.key}
+                  style={[styles.pillTab, active && styles.pillTabActive]}
                   onPress={() => {
-                    if (isOwned) {
-                      handleEquip(item);
-                    } else {
-                      handlePreview(item);
-                    }
+                    setActiveCategory(tab.key);
+                    setSelectedItem(null);
                   }}
                   activeOpacity={0.85}
                 >
-                  <View style={styles.itemTopRow}>
-                    <View
-                      style={[
-                        styles.itemIconCircle,
-                        { backgroundColor: `${item.accentColor}20` },
-                      ]}
-                    >
-                      {SHOP_ITEM_THUMBNAILS[item.id] ? (
-                        <Image
-                          source={SHOP_ITEM_THUMBNAILS[item.id]}
-                          style={styles.itemThumbnail}
-                          resizeMode="contain"
-                        />
-                      ) : (
-                        <Text style={styles.itemIconText}>{item.icon}</Text>
-                      )}
-                    </View>
-                    {equipped ? (
-                      <View style={styles.equippedTag}>
-                        <Text style={styles.equippedTagText}>✓ Equipped</Text>
-                      </View>
-                    ) : isOwned ? (
-                      <View style={styles.ownedTag}>
-                        <Text style={styles.ownedTagText}>Owned</Text>
-                      </View>
-                    ) : (
-                      <View
-                        style={[
-                          styles.priceTag,
-                          !canAfford && styles.priceTagLocked,
-                          isPreviewing && styles.priceTagPreviewing,
-                        ]}
-                      >
-                        <Text
-                          style={[
-                            styles.priceTagText,
-                            !canAfford && styles.priceTagTextLocked,
-                          ]}
-                        >
-                          🍯 {item.price}
-                        </Text>
-                      </View>
-                    )}
-                  </View>
-
-                  <Text style={styles.itemName} numberOfLines={1}>
-                    {item.nameEn}
+                  <Text style={[styles.pillTabText, active && styles.pillTabTextActive]}>
+                    {tab.label}
                   </Text>
-                  <Text style={styles.itemDesc} numberOfLines={2}>
-                    {item.description}
-                  </Text>
-
-                  {/* Action Button */}
-                  {isOwned ? (
-                    <TouchableOpacity
-                      style={[
-                        styles.actionBtn,
-                        equipped ? styles.actionBtnEquipped : styles.actionBtnOwned,
-                      ]}
-                      onPress={() => handleEquip(item)}
-                      activeOpacity={0.8}
-                    >
-                      <Text
-                        style={[
-                          styles.actionBtnText,
-                          equipped ? styles.actionBtnTextEquipped : styles.actionBtnTextOwned,
-                        ]}
-                      >
-                        {equipped ? '✓ Equipped' : 'Equip'}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : isPreviewing ? (
-                    <TouchableOpacity
-                      style={[
-                        styles.actionBtn,
-                        canAfford ? styles.actionBtnBuy : styles.actionBtnLocked,
-                      ]}
-                      onPress={() => handleUnlock(item)}
-                      activeOpacity={0.85}
-                    >
-                      <Text
-                        style={[
-                          styles.actionBtnText,
-                          canAfford ? styles.actionBtnTextBuy : styles.actionBtnTextLocked,
-                        ]}
-                      >
-                        {canAfford ? `🍯 ${item.price} Unlock` : `🔒 Need ${item.price - spendableHoney} 🍯`}
-                      </Text>
-                    </TouchableOpacity>
-                  ) : (
-                    <TouchableOpacity
-                      style={[styles.actionBtn, styles.actionBtnPreview]}
-                      onPress={() => handlePreview(item)}
-                      activeOpacity={0.8}
-                    >
-                      <Text style={[styles.actionBtnText, styles.actionBtnTextPreview]}>
-                        👀 Try On
-                      </Text>
-                    </TouchableOpacity>
-                  )}
                 </TouchableOpacity>
               );
             })}
           </View>
-        </ScrollView>
+
+          {/* 3-Column Card Grid */}
+          <ScrollView
+            style={styles.gridScroll}
+            contentContainerStyle={styles.gridContent}
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={styles.gridWrap}>
+              {categoryItems.map((item) => {
+                const owned = isOwned(item);
+                const equipped = isEquipped(item);
+                const isSelected = activeShowcaseItem?.id === item.id;
+
+                return (
+                  <TouchableOpacity
+                    key={item.id}
+                    style={[
+                      styles.gridCard,
+                      equipped && styles.gridCardEquipped,
+                      isSelected && !equipped && styles.gridCardSelected,
+                    ]}
+                    onPress={() => setSelectedItem(item)}
+                    activeOpacity={0.85}
+                  >
+                    {/* Top Status Badge */}
+                    {equipped ? (
+                      <View style={styles.cardCheckBadge}>
+                        <Text style={styles.cardCheckText}>✓</Text>
+                      </View>
+                    ) : !owned ? (
+                      <View style={styles.cardLockBadge}>
+                        <Text style={styles.cardLockText}>🔒</Text>
+                      </View>
+                    ) : null}
+
+                    {/* Visual Thumbnail */}
+                    <View style={styles.cardVisualBox}>{renderCardPreview(item)}</View>
+
+                    {/* Name */}
+                    <Text style={styles.cardItemName} numberOfLines={1}>
+                      {item.name}
+                    </Text>
+
+                    {/* Bottom Status Pill */}
+                    {equipped ? (
+                      <Text style={styles.cardStatusEquipped}>Equipped</Text>
+                    ) : owned ? (
+                      <Text style={styles.cardStatusOwned}>Owned</Text>
+                    ) : (
+                      <Text style={styles.cardStatusPrice}>🍯 {item.price}</Text>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </ScrollView>
+        </View>
 
         {/* Sticky Bottom Google AdMob Banner */}
         <AdBanner variant="sticky" />
@@ -501,59 +396,26 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
   },
-  header: {
+  topStageSection: {
+    flex: 0.44,
+    minHeight: 290,
+    backgroundColor: theme.colors.headerBg,
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 12,
+    justifyContent: 'space-between',
+  },
+  headerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    backgroundColor: theme.colors.headerBg,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  headerLeft: {
-    flex: 1,
-    paddingRight: 10,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: '800',
-    color: theme.colors.headerText,
-  },
-  headerSub: {
-    fontSize: 11,
-    fontWeight: '600',
-    color: theme.colors.textSecondary,
-    marginTop: 2,
-  },
-  headerRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  honeyPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: theme.colors.surface,
-    borderWidth: 1,
-    borderColor: theme.colors.cta,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    gap: 4,
-  },
-  honeyPillIcon: {
-    fontSize: 15,
-  },
-  honeyPillText: {
-    fontSize: 15,
-    fontWeight: '800',
-    color: theme.colors.chipText,
   },
   closeBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: 17,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
@@ -565,275 +427,260 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '800',
   },
-  stageCard: {
-    alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    backgroundColor: theme.colors.ctaSoft,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.ctaSoftBorder,
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: theme.colors.headerText,
   },
-  stageControlsRow: {
+  honeyPill: {
+    backgroundColor: theme.colors.surface,
+    borderWidth: 1,
+    borderColor: theme.colors.cta,
+    borderRadius: theme.radius.pill,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+  },
+  honeyPillText: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: theme.colors.chipText,
+  },
+  avatarStageWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginVertical: 4,
+  },
+  previewActionBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
-    marginTop: 10,
-  },
-  masterPreviewBtn: {
+    justifyContent: 'space-between',
     backgroundColor: theme.colors.surface,
-    borderWidth: 1.5,
-    borderColor: theme.colors.cta,
-    borderRadius: theme.radius.sm,
+    borderRadius: theme.radius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
     paddingHorizontal: 14,
-    paddingVertical: 7,
+    paddingVertical: 10,
+    gap: 10,
+    ...theme.shadows.card,
   },
-  masterPreviewBtnActive: {
-    backgroundColor: theme.colors.headerBg,
-    borderColor: theme.colors.cta,
+  previewInfoCol: {
+    flex: 1,
+    minWidth: 0,
   },
-  masterPreviewBtnText: {
+  previewNameRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 2,
+  },
+  previewItemName: {
+    fontSize: 15,
+    fontWeight: '800',
+    color: theme.colors.headerText,
+    flexShrink: 1,
+  },
+  rarityPill: {
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderRadius: 8,
+  },
+  rarityText: {
+    fontSize: 10,
+    fontWeight: '800',
+  },
+  previewItemDesc: {
+    fontSize: 11.5,
+    color: theme.colors.textSecondary,
+    fontWeight: '500',
+  },
+  ctaBuyBtn: {
+    backgroundColor: theme.colors.cta,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    borderRadius: theme.radius.sm,
+    ...theme.shadows.cta,
+  },
+  ctaBuyBtnDisabled: {
+    backgroundColor: theme.colors.textMuted,
+  },
+  ctaBuyText: {
+    color: theme.colors.ctaText,
     fontSize: 13,
     fontWeight: '800',
-    color: theme.colors.ctaSoftText,
   },
-  masterPreviewBtnTextActive: {
-    color: theme.colors.headerText,
-  },
-  resetPreviewBtn: {
-    backgroundColor: theme.colors.surfaceTint,
-    borderWidth: 1,
-    borderColor: theme.colors.borderStrong,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  resetPreviewText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: theme.colors.textSecondary,
-  },
-  noticePill: {
-    marginTop: 8,
-    backgroundColor: theme.colors.headerBg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    paddingHorizontal: 12,
-    paddingVertical: 5,
-    borderRadius: theme.radius.sm,
-  },
-  noticePillText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: theme.colors.headerText,
-  },
-  tabsWrap: {
-    backgroundColor: theme.colors.surface,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.border,
-  },
-  tabsScroll: {
-    paddingHorizontal: 12,
+  ctaEquipBtn: {
+    backgroundColor: theme.colors.headerText,
+    paddingHorizontal: 16,
     paddingVertical: 10,
+    borderRadius: theme.radius.sm,
+  },
+  ctaEquipText: {
+    color: theme.colors.brandText,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  ctaEquippedBtn: {
+    backgroundColor: theme.colors.successSoft,
+    borderWidth: 1,
+    borderColor: theme.colors.successBorder,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: theme.radius.sm,
+  },
+  ctaEquippedText: {
+    color: theme.colors.successText,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  bottomCatalogSection: {
+    flex: 0.56,
+    backgroundColor: theme.colors.background,
+  },
+  pillTabsRow: {
+    flexDirection: 'row',
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 10,
     gap: 8,
   },
-  catTab: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: theme.radius.sm,
-    backgroundColor: theme.colors.surfaceMuted,
+  pillTab: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: theme.radius.pill,
+    backgroundColor: theme.colors.surface,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    gap: 5,
+    alignItems: 'center',
   },
-  catTabActive: {
-    backgroundColor: theme.colors.ctaSoft,
+  pillTabActive: {
+    backgroundColor: theme.colors.cta,
     borderColor: theme.colors.cta,
   },
-  catTabIcon: {
-    fontSize: 15,
-  },
-  catTabLabel: {
-    fontSize: 13,
+  pillTabText: {
+    fontSize: 13.5,
     fontWeight: '700',
     color: theme.colors.textSecondary,
   },
-  catTabLabelActive: {
-    color: theme.colors.ctaSoftText,
+  pillTabTextActive: {
+    color: theme.colors.ctaText,
     fontWeight: '800',
   },
   gridScroll: {
     flex: 1,
   },
   gridContent: {
-    padding: 14,
-    paddingBottom: 30,
+    paddingHorizontal: 16,
+    paddingBottom: 24,
   },
-  gridRow: {
+  gridWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
     gap: 10,
   },
-  itemCard: {
-    width: '48%',
+  gridCard: {
+    width: '31.2%',
     backgroundColor: theme.colors.surface,
     borderRadius: theme.radius.lg,
     borderWidth: 1,
     borderColor: theme.colors.border,
-    padding: 12,
-    justifyContent: 'space-between',
+    padding: 10,
+    alignItems: 'center',
+    position: 'relative',
     ...theme.shadows.card,
   },
-  itemCardEquipped: {
-    backgroundColor: theme.colors.successSoft,
-    borderColor: theme.colors.success,
+  gridCardEquipped: {
+    borderWidth: 2,
+    borderColor: theme.colors.cta,
+    backgroundColor: theme.colors.ctaSoft,
   },
-  itemCardPreviewing: {
-    backgroundColor: theme.colors.infoSoft,
-    borderColor: theme.colors.info,
+  gridCardSelected: {
+    borderWidth: 2,
+    borderColor: theme.colors.headerText,
   },
-  itemTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 8,
-  },
-  itemIconCircle: {
-    width: 44,
-    height: 44,
-    borderRadius: theme.radius.md,
+  cardCheckBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: theme.colors.cta,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 4,
+    zIndex: 4,
   },
-  itemThumbnail: {
-    width: 34,
-    height: 34,
+  cardCheckText: {
+    color: theme.colors.ctaText,
+    fontSize: 11,
+    fontWeight: '900',
   },
-  itemIconText: {
+  cardLockBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+    zIndex: 4,
+  },
+  cardLockText: {
+    fontSize: 12,
+  },
+  cardVisualBox: {
+    width: 58,
+    height: 58,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: 6,
+    marginBottom: 8,
+  },
+  gridCharThumb: {
+    width: 56,
+    height: 56,
+  },
+  gridFallbackEmoji: {
+    fontSize: 38,
+  },
+  gridBgSwatch: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gridBgEmoji: {
     fontSize: 22,
   },
-  equippedTag: {
-    backgroundColor: theme.colors.success,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: theme.radius.sm,
-  },
-  equippedTagText: {
-    color: theme.colors.brandText,
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  ownedTag: {
-    backgroundColor: theme.colors.infoSoft,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: theme.radius.sm,
-  },
-  ownedTagText: {
-    color: theme.colors.infoText,
-    fontSize: 11,
-    fontWeight: '800',
-  },
-  priceTag: {
-    backgroundColor: theme.colors.ctaSoft,
-    borderWidth: 1,
-    borderColor: theme.colors.cta,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: theme.radius.sm,
-  },
-  priceTagLocked: {
-    backgroundColor: theme.colors.surfaceTint,
-    borderColor: theme.colors.border,
-  },
-  priceTagPreviewing: {
-    borderColor: theme.colors.info,
-    backgroundColor: theme.colors.infoSoft,
-  },
-  priceTagText: {
-    color: theme.colors.ctaSoftText,
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  priceTagTextLocked: {
-    color: theme.colors.textSecondary,
-  },
-  itemName: {
-    fontSize: 14,
-    fontWeight: '800',
-    color: theme.colors.brand,
-    marginBottom: 3,
-  },
-  itemDesc: {
-    fontSize: 11,
-    fontWeight: '500',
-    color: theme.colors.textSecondary,
-    lineHeight: 15,
-    marginBottom: 10,
-    minHeight: 30,
-  },
-  actionBtn: {
-    borderRadius: theme.radius.sm,
-    paddingVertical: 8,
+  gridFrameSwatch: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    borderWidth: 4,
+    backgroundColor: theme.colors.surface,
     alignItems: 'center',
+    justifyContent: 'center',
   },
-  actionBtnEquipped: {
-    backgroundColor: theme.colors.successSoft,
-    borderWidth: 1,
-    borderColor: theme.colors.successBorder,
+  gridFrameEmoji: {
+    fontSize: 22,
   },
-  actionBtnOwned: {
-    backgroundColor: theme.colors.headerBg,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  actionBtnBuy: {
-    backgroundColor: theme.colors.cta,
-  },
-  actionBtnLocked: {
-    backgroundColor: theme.colors.surfaceTint,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  actionBtnPreview: {
-    backgroundColor: theme.colors.infoSoft,
-    borderWidth: 1,
-    borderColor: theme.colors.infoBorder,
-  },
-  actionBtnText: {
+  cardItemName: {
     fontSize: 12,
     fontWeight: '800',
+    color: theme.colors.textPrimary,
+    textAlign: 'center',
+    marginBottom: 4,
   },
-  actionBtnTextEquipped: {
-    color: theme.colors.successText,
-  },
-  actionBtnTextOwned: {
-    color: theme.colors.headerText,
-  },
-  actionBtnTextBuy: {
-    color: theme.colors.ctaText,
-  },
-  actionBtnTextLocked: {
-    color: theme.colors.textSecondary,
-  },
-  actionBtnTextPreview: {
-    color: theme.colors.infoText,
-  },
-  stageUnlockBtn: {
-    backgroundColor: theme.colors.cta,
-    borderRadius: theme.radius.sm,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-  },
-  stageUnlockBtnDisabled: {
-    backgroundColor: theme.colors.textMuted,
-  },
-  stageUnlockBtnText: {
-    color: theme.colors.ctaText,
-    fontSize: 12,
+  cardStatusEquipped: {
+    fontSize: 11,
     fontWeight: '800',
+    color: theme.colors.ctaDark,
+  },
+  cardStatusOwned: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: theme.colors.success,
+  },
+  cardStatusPrice: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: theme.colors.chipText,
   },
 });

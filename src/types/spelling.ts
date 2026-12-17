@@ -29,53 +29,10 @@ export interface WordProgress {
   lastTypedAttempt: string | null;
 }
 
-export type BaseCharacterId = 'bee' | 'wizard_girl' | 'detective_boy';
-export type HatItemId =
-  | 'none'
-  | 'wizard_hat'
-  | 'detective_fedora'
-  | 'gold_crown'
-  | 'flower_crown'
-  | 'grad_cap';
-export type EyewearItemId = 'none' | 'round_glasses';
-export type OutfitItemId =
-  | 'none'
-  | 'satchel'
-  | 'red_cape'
-  | 'bowtie'
-  | 'detective_vest'
-  | 'master_cape';
-export type PropItemId =
-  | 'none'
-  | 'pencil_card'
-  | 'star_wand'
-  | 'magnifier'
-  | 'spelling_tome'
-  | 'wand_tome';
-export type BgAuraItemId = 'meadow' | 'sparkle_gold' | 'starry_bee';
-
 export interface CharacterCustomization {
-  baseCharacter: BaseCharacterId;
-  hat: HatItemId;
-  eyewear: EyewearItemId;
-  outfit: OutfitItemId;
-  prop: PropItemId;
-  bgAura: BgAuraItemId;
-}
-
-export type ShopCategory = 'character' | 'hat' | 'eyewear' | 'outfit' | 'prop' | 'bgAura';
-
-export interface ShopItem {
-  id: string;
-  slotValue: string;
-  category: ShopCategory;
-  nameKo: string;
-  nameEn: string;
-  description: string;
-  price: number;
-  icon: string;
-  accentColor: string;
-  isDefault?: boolean;
+  characterId: string;
+  backgroundId: string;
+  frameId: string;
 }
 
 export interface SpellerProfile {

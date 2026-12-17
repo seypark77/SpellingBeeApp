@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   View
 } from 'react-native';
-import { CharacterAvatar } from '../components/CharacterAvatar';
+import { AvatarDisplay } from '../components/AvatarDisplay';
 import { CharacterWardrobeModal } from '../components/CharacterWardrobeModal';
 import { theme } from '../theme/theme';
 import {
@@ -160,10 +160,9 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
             onPress={() => setWardrobeOpen(true)}
             activeOpacity={0.88}
           >
-            <CharacterAvatar
+            <AvatarDisplay
               customization={profile.customization}
               size={96}
-              showBackdrop={true}
             />
           </TouchableOpacity>
 
