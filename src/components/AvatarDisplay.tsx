@@ -155,8 +155,9 @@ const styles = StyleSheet.create({
   charLayer: {
     zIndex: 2,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: '6%',
+    justifyContent: 'flex-end',
+    paddingTop: '4%',
+    paddingHorizontal: '4%',
   },
   charImage: {
     width: '100%',
