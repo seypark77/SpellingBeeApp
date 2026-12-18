@@ -2,6 +2,8 @@ import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
 import { getCatalogItemById } from '../data/shopCatalog';
 import { CharacterCustomization } from '../types/spelling';
+import { ShopBackgrounds } from './ShopBackgrounds';
+import { ShopFrames } from './ShopFrames';
 
 interface AvatarDisplayProps {
   characterId?: string;
@@ -13,11 +15,9 @@ interface AvatarDisplayProps {
 
 /**
  * 3-Layer Avatar Renderer:
- *   Layer 1 (zIndex: 1): Background image or soft tinted backdrop
+ *   Layer 1 (zIndex: 1): SVG Vector Background (or PNG if imageSource provided)
  *   Layer 2 (zIndex: 2): Character skin transparent PNG (resizeMode="contain")
- *   Layer 3 (zIndex: 3): Frame overlay (PNG or styled border crest)
- *
- * Reusable across Shop (size: 160), Home (size: 96), Result Screen, and Header/TabBar.
+ *   Layer 3 (zIndex: 3): SVG Vector Frame overlay (or PNG if imageSource provided)
  */
 export const AvatarDisplay: React.FC<AvatarDisplayProps> = ({
   characterId,
@@ -35,8 +35,6 @@ export const AvatarDisplay: React.FC<AvatarDisplayProps> = ({
   const frameItem = getCatalogItemById(resolvedFrameId) || getCatalogItemById('frame_none');
 
   const borderRadius = Math.round(size * 0.22);
-  const frameWidth = resolvedFrameId === 'frame_none' ? Math.max(1.5, size * 0.025) : Math.max(2.5, size * 0.05);
-  const frameColor = frameItem?.frameColor || '#FDE6CD';
 
   return (
     <View
@@ -49,30 +47,12 @@ export const AvatarDisplay: React.FC<AvatarDisplayProps> = ({
         },
       ]}
     >
-      {/* Layer 1: Background */}
-      <View
-        style={[
-          styles.layer,
-          styles.bgLayer,
-          {
-            backgroundColor: bgItem?.bgColor || '#FFF7ED',
-          },
-        ]}
-      >
+      {/* Layer 1: Vector SVG Background */}
+      <View style={[styles.layer, styles.bgLayer]}>
         {bgItem?.imageSource ? (
           <Image source={bgItem.imageSource} style={styles.fullImage} resizeMode="cover" />
         ) : (
-          <View
-            style={[
-              styles.bgAccentOrb,
-              {
-                width: size * 0.78,
-                height: size * 0.78,
-                borderRadius: size * 0.39,
-                backgroundColor: bgItem?.bgAccentColor || '#FFEDD5',
-              },
-            ]}
-          />
+          <ShopBackgrounds backgroundId={resolvedBgId} />
         )}
       </View>
 
@@ -91,40 +71,12 @@ export const AvatarDisplay: React.FC<AvatarDisplayProps> = ({
         )}
       </View>
 
-      {/* Layer 3: Frame Overlay */}
-      <View
-        pointerEvents="none"
-        style={[
-          styles.layer,
-          styles.frameLayer,
-          {
-            borderRadius,
-            borderWidth: frameWidth,
-            borderColor: frameColor,
-          },
-        ]}
-      >
+      {/* Layer 3: Vector SVG Frame Overlay */}
+      <View pointerEvents="none" style={[styles.layer, styles.frameLayer]}>
         {frameItem?.imageSource ? (
           <Image source={frameItem.imageSource} style={styles.fullImage} resizeMode="stretch" />
         ) : (
-          frameItem?.frameBadge &&
-          size >= 64 && (
-            <View
-              style={[
-                styles.frameCornerBadge,
-                {
-                  backgroundColor: frameColor,
-                  paddingHorizontal: Math.max(4, size * 0.045),
-                  paddingVertical: Math.max(2, size * 0.02),
-                  borderRadius: Math.max(6, size * 0.08),
-                },
-              ]}
-            >
-              <Text style={{ fontSize: Math.max(10, Math.round(size * 0.13)) }}>
-                {frameItem.frameBadge}
-              </Text>
-            </View>
-          )
+          <ShopFrames frameId={resolvedFrameId} />
         )}
       </View>
     </View>
@@ -146,11 +98,6 @@ const styles = StyleSheet.create({
   },
   bgLayer: {
     zIndex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  bgAccentOrb: {
-    opacity: 0.85,
   },
   charLayer: {
     zIndex: 2,
@@ -169,12 +116,5 @@ const styles = StyleSheet.create({
   },
   frameLayer: {
     zIndex: 3,
-  },
-  frameCornerBadge: {
-    position: 'absolute',
-    top: 4,
-    right: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

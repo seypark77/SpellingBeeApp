@@ -27,6 +27,8 @@ import {
 import { playCorrectSound, triggerHaptic } from '../utils/speechUtils';
 import { AdBanner } from './AdBanner';
 import { AvatarDisplay } from './AvatarDisplay';
+import { ShopBackgrounds } from './ShopBackgrounds';
+import { ShopFrames } from './ShopFrames';
 
 interface CharacterWardrobeModalProps {
   visible: boolean;
@@ -178,24 +180,14 @@ export const CharacterWardrobeModal: React.FC<CharacterWardrobeModalProps> = ({
     }
     if (item.category === 'backgrounds') {
       return (
-        <View
-          style={[
-            styles.gridBgSwatch,
-            { backgroundColor: item.bgColor || '#FFF7ED', borderColor: item.bgAccentColor || '#FFEDD5' },
-          ]}
-        >
-          <Text style={styles.gridBgEmoji}>{item.fallbackEmoji || '🎨'}</Text>
+        <View style={styles.svgThumbBox}>
+          <ShopBackgrounds backgroundId={item.id} />
         </View>
       );
     }
     return (
-      <View
-        style={[
-          styles.gridFrameSwatch,
-          { borderColor: item.frameColor || '#FDE6CD' },
-        ]}
-      >
-        <Text style={styles.gridFrameEmoji}>{item.frameBadge || item.fallbackEmoji || '🖼️'}</Text>
+      <View style={styles.svgFrameThumbBox}>
+        <ShopFrames frameId={item.id} />
       </View>
     );
   };
@@ -209,8 +201,9 @@ export const CharacterWardrobeModal: React.FC<CharacterWardrobeModalProps> = ({
       <SafeAreaView style={styles.safeArea}>
         {/* TOP FIXED STAGE (~42% height) */}
         <View style={styles.topStageSection}>
-          {/* Header Row with Title, Honey Pill, and Close */}
-          <View style={styles.headerRow}>
+          <View style={styles.topStageInner}>
+            {/* Header Row with Title, Honey Pill, and Close */}
+            <View style={styles.headerRow}>
             <TouchableOpacity
               style={styles.closeBtn}
               onPress={onClose}
@@ -301,10 +294,12 @@ export const CharacterWardrobeModal: React.FC<CharacterWardrobeModalProps> = ({
               )}
             </View>
           )}
+          </View>
         </View>
 
         {/* BOTTOM SCROLLABLE AREA (~58% height) */}
         <View style={styles.bottomCatalogSection}>
+          <View style={styles.bottomCatalogInner}>
           {/* 3 Pill Tabs: Characters, Backgrounds, Frames */}
           <View style={styles.pillTabsRow}>
             {SHOP_CATALOG_TABS.map((tab) => {
@@ -382,6 +377,7 @@ export const CharacterWardrobeModal: React.FC<CharacterWardrobeModalProps> = ({
               })}
             </View>
           </ScrollView>
+          </View>
         </View>
 
         {/* Sticky Bottom Google AdMob Banner */}
@@ -405,6 +401,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingTop: 10,
     paddingBottom: 12,
+    alignItems: 'center',
+  },
+  topStageInner: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
     justifyContent: 'space-between',
   },
   headerRow: {
@@ -498,6 +501,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: theme.radius.sm,
+    flexShrink: 0,
     ...theme.shadows.cta,
   },
   ctaBuyBtnDisabled: {
@@ -513,6 +517,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderRadius: theme.radius.sm,
+    flexShrink: 0,
   },
   ctaEquipText: {
     color: theme.colors.brandText,
@@ -526,6 +531,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: theme.radius.sm,
+    flexShrink: 0,
   },
   ctaEquippedText: {
     color: theme.colors.successText,
@@ -535,10 +541,17 @@ const styles = StyleSheet.create({
   bottomCatalogSection: {
     flex: 0.56,
     backgroundColor: theme.colors.background,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  bottomCatalogInner: {
+    flex: 1,
+    width: '100%',
+    maxWidth: 680,
+    alignSelf: 'center',
   },
   pillTabsRow: {
     flexDirection: 'row',
-    paddingHorizontal: 16,
     paddingTop: 14,
     paddingBottom: 10,
     gap: 8,
@@ -569,7 +582,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   gridContent: {
-    paddingHorizontal: 16,
     paddingBottom: 24,
   },
   gridWrap: {
@@ -638,28 +650,20 @@ const styles = StyleSheet.create({
   gridFallbackEmoji: {
     fontSize: 38,
   },
-  gridBgSwatch: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  svgThumbBox: {
+    width: 54,
+    height: 54,
+    borderRadius: 12,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: theme.colors.border,
   },
-  gridBgEmoji: {
-    fontSize: 22,
-  },
-  gridFrameSwatch: {
-    width: 52,
-    height: 52,
-    borderRadius: 14,
-    borderWidth: 4,
-    backgroundColor: theme.colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  gridFrameEmoji: {
-    fontSize: 22,
+  svgFrameThumbBox: {
+    width: 54,
+    height: 54,
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: theme.colors.surfaceMuted,
   },
   cardItemName: {
     fontSize: 12,

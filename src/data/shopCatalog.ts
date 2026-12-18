@@ -176,7 +176,7 @@ export const SHOP_CATALOG: ShopCatalogItem[] = [
   // ========================
   {
     id: 'frame_none',
-    name: 'Classic',
+    name: 'Soft Peach',
     category: 'frames',
     price: 0,
     rarity: 'Common',
@@ -188,7 +188,7 @@ export const SHOP_CATALOG: ShopCatalogItem[] = [
   },
   {
     id: 'frame_honey_gold',
-    name: 'Honey Gold',
+    name: 'Honeycomb',
     category: 'frames',
     price: 200,
     rarity: 'Common',
@@ -196,11 +196,11 @@ export const SHOP_CATALOG: ShopCatalogItem[] = [
     frameColor: '#F59E0B',
     frameBadge: '🍯',
     fallbackEmoji: '🟨',
-    description: 'Warm amber border gleaming with golden honey.',
+    description: 'Warm amber border adorned with golden honeycomb hexagons.',
   },
   {
     id: 'frame_emerald',
-    name: 'Emerald',
+    name: 'Botanical Mint',
     category: 'frames',
     price: 350,
     rarity: 'Rare',
@@ -208,19 +208,19 @@ export const SHOP_CATALOG: ShopCatalogItem[] = [
     frameColor: '#10B981',
     frameBadge: '🍀',
     fallbackEmoji: '🟩',
-    description: 'Crisp emerald frame celebrating steady mastery.',
+    description: 'Crisp mint-emerald frame accented with botanical leaves.',
   },
   {
     id: 'frame_royal_violet',
-    name: 'Royal Ribbon',
+    name: 'Starry Navy',
     category: 'frames',
     price: 500,
     rarity: 'Epic',
     imageSource: undefined,
-    frameColor: '#8B5CF6',
+    frameColor: '#312E81',
     frameBadge: '✨',
-    fallbackEmoji: '🟪',
-    description: 'Vibrant violet frame with a shimmering star crest.',
+    fallbackEmoji: '🌌',
+    description: 'Deep twilight navy frame sparkling with golden stars.',
   },
   {
     id: 'frame_champion',
@@ -232,7 +232,7 @@ export const SHOP_CATALOG: ShopCatalogItem[] = [
     frameColor: '#D97706',
     frameBadge: '👑',
     fallbackEmoji: '🏆',
-    description: 'Prestigious Spelling Bee Champion gold trophy frame!',
+    description: 'Prestigious Spelling Bee Champion golden crown frame!',
   },
 ];
 
